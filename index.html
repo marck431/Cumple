@@ -3,27 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>El Nacimiento de la Estrella Más Brillante • Mi reina</title>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Feliz 5° Aniversario, Mi Reina ✨</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cinzel, Cormorant Garamond & Plus Jakarta Sans -->
+    <!-- Google Fonts: Great Vibes, Cormorant Garamond & Montserrat -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        cinzel: ['Cinzel', 'serif'],
-                        cormorant: ['Cormorant Garamond', 'serif'],
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        script: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
                     },
                     colors: {
-                        space: '#030408',
-                        champagne: '#f3d08a',
-                        champagneLight: '#fae6be',
+                        midnight: '#050811',
+                        deepSky: '#0c1428',
+                        parchment: '#fbf5e6',
+                        parchmentDark: '#f2e6ca',
+                        bronzeGold: '#9a7328',
+                        shimmerGold: '#e6c16e',
+                        inkBrown: '#3b2b18',
                     }
                 }
             }
@@ -35,1594 +40,1495 @@
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
+
         html, body {
             margin: 0;
             padding: 0;
             width: 100%;
-            height: 100%;
-            background-color: #030408;
-            color: #ffffff;
-            overflow: hidden;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            user-select: none;
+            min-height: 100%;
+            background: radial-gradient(circle at 50% 25%, #0c1428 0%, #070b17 55%, #050811 100%);
+            color: #3b2b18;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
         }
 
-        /* Canvas ocupa toda la pantalla con renderizado nítido */
-        #starCanvas {
-            display: block;
+        /* Lienzo estelar de fondo en 60fps */
+        #skyCanvas {
+            position: fixed;
+            inset: 0;
             width: 100%;
             height: 100%;
-            cursor: crosshair;
+            z-index: 0;
+            pointer-events: none;
         }
 
-        /* Glassmorphism refinado */
-        .glass-panel {
-            background: rgba(10, 12, 20, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(243, 208, 138, 0.25);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 25px rgba(243, 208, 138, 0.08);
+        /* Lienzo superior para chispas doradas y corazones flotantes */
+        #fxCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 50;
+            pointer-events: none;
         }
 
-        .glass-btn {
-            background: rgba(14, 17, 28, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        /* Textura sutil de papel pergamino vintage */
+        .parchment-texture {
+            background-color: #fbf5e6;
+            background-image:
+                radial-gradient(ellipse at top left, rgba(255, 255, 255, 0.7) 0%, transparent 55%),
+                radial-gradient(ellipse at bottom right, rgba(214, 189, 138, 0.28) 0%, transparent 60%),
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(154, 115, 40, 0.025) 0px,
+                    rgba(154, 115, 40, 0.025) 1px,
+                    transparent 1px,
+                    transparent 28px
+                );
         }
 
-        .glass-btn:hover {
-            border-color: rgba(243, 208, 138, 0.65);
-            background: rgba(243, 208, 138, 0.14);
+        /* Pliegues horizontales de carta doblada en 3 partes */
+        .paper-crease {
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(130, 96, 38, 0.08) 15%,
+                rgba(92, 66, 22, 0.16) 50%,
+                rgba(130, 96, 38, 0.08) 85%,
+                transparent 100%
+            );
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+        }
+
+        /* ==================== ESCENA 3D DEL SOBRE CERRADO ==================== */
+        .envelope-stage {
+            perspective: 1400px;
+            transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .envelope-stage.hiding {
+            opacity: 0;
+            transform: translateY(110px) scale(0.92);
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: min(92vw, 460px);
+            aspect-ratio: 1.48 / 1;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 28px 45px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 28px rgba(230, 193, 110, 0.16));
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-6px) scale(1.015);
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #efe2c4 0%, #e1cfa6 100%);
+            border: 1.5px solid rgba(184, 142, 63, 0.55);
+            overflow: hidden;
+        }
+
+        /* Carta asomándose ligeramente dentro del sobre al abrirse */
+        .envelope-inner-sheet {
+            position: absolute;
+            left: 6%;
+            right: 6%;
+            bottom: 8%;
+            height: 82%;
+            background: #fbf5e6;
+            border-radius: 8px;
+            border: 1px solid rgba(184, 142, 63, 0.35);
+            box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.12);
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 14px;
+        }
+
+        .envelope-wrapper.opened .envelope-inner-sheet {
+            transform: translateY(-48%);
+        }
+
+        /* Solapas laterales e inferior del sobre */
+        .envelope-front-pocket {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            border-radius: 14px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        /* Solapa triangular superior con rotación 3D */
+        .envelope-top-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            z-index: 4;
+            transform-origin: top center;
+            transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.38s;
+            filter: drop-shadow(0 6px 10px rgba(45, 30, 10, 0.25));
+            pointer-events: none;
+        }
+
+        .envelope-wrapper.opened .envelope-top-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Sello de lacre dorado en relieve */
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            width: 96px;
+            height: 96px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 32% 28%, #f8df96 0%, #d4a644 45%, #9d711e 85%, #78520e 100%);
+            box-shadow:
+                0 8px 18px rgba(38, 24, 5, 0.52),
+                inset 0 2px 4px rgba(255, 250, 224, 0.85),
+                inset 0 -4px 8px rgba(95, 63, 10, 0.75);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+        }
+
+        .wax-seal::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(255, 244, 204, 0.65);
+            box-shadow: inset 0 1px 3px rgba(84, 54, 8, 0.5);
+        }
+
+        .envelope-wrapper.opened .wax-seal {
+            transform: translate(-50%, -50%) scale(1.35);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ==================== CARTA DESPLEGADA ==================== */
+        .letter-container {
+            opacity: 0;
+            transform: translateY(60px) scale(0.95);
+            transition: opacity 0.9s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .letter-container.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Marco dorado con filigrana */
+        .gold-frame {
+            border: 1.5px solid rgba(176, 134, 54, 0.45);
+            box-shadow:
+                0 25px 70px rgba(0, 0, 0, 0.78),
+                0 0 40px rgba(230, 193, 110, 0.14),
+                inset 0 0 35px rgba(196, 155, 76, 0.12);
+        }
+
+        /* Tarjetas Polaroid */
+        .polaroid-card {
+            background: #fffdf8;
+            padding: 10px 10px 30px 10px;
+            border-radius: 4px;
+            box-shadow: 0 10px 24px rgba(59, 43, 24, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(184, 142, 63, 0.22);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            position: relative;
+        }
+
+        .polaroid-card:hover {
+            transform: translateY(-5px) rotate(0deg) scale(1.02) !important;
+            box-shadow: 0 16px 32px rgba(59, 43, 24, 0.26);
+            z-index: 10;
+        }
+
+        /* Cinta adhesiva washi tape translúcida */
+        .washi-tape {
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 78px;
+            height: 22px;
+            background: rgba(226, 206, 163, 0.72);
+            backdrop-filter: blur(2px);
+            border-left: 1px dashed rgba(154, 115, 40, 0.28);
+            border-right: 1px dashed rgba(154, 115, 40, 0.28);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            z-index: 5;
+        }
+
+        /* Botones vintage dorados */
+        .vintage-btn {
+            background: linear-gradient(180deg, #fcf7ea 0%, #f1e3c4 100%);
+            border: 1px solid rgba(168, 126, 48, 0.48);
+            color: #4a3519;
+            box-shadow: 0 4px 12px rgba(82, 58, 20, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: all 0.25s ease;
+        }
+
+        .vintage-btn:hover {
+            border-color: #b4862e;
+            background: linear-gradient(180deg, #fffbf0 0%, #ebd7ac 100%);
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(243, 208, 138, 0.18);
+            box-shadow: 0 8px 18px rgba(154, 115, 40, 0.22);
         }
 
-        .glass-btn:active {
-            transform: scale(0.96);
+        .vintage-btn:active {
+            transform: scale(0.98);
         }
 
-        .glass-btn.active {
-            border-color: #f3d08a;
-            background: rgba(243, 208, 138, 0.2);
-            color: #fae6be;
-            box-shadow: 0 0 18px rgba(243, 208, 138, 0.3);
+        .gold-cta-btn {
+            background: linear-gradient(135deg, #c6973c 0%, #e7c473 50%, #b58429 100%);
+            border: 1px solid #f7e1a6;
+            color: #2c1e0b;
+            box-shadow: 0 8px 22px rgba(181, 132, 41, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+            transition: all 0.28s ease;
         }
 
-        /* Scrollbar sutil para modal de carta en pantallas pequeñas */
-        .custom-scroll::-webkit-scrollbar {
-            width: 4px;
-        }
-        .custom-scroll::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.03);
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(243, 208, 138, 0.35);
-            border-radius: 10px;
+        .gold-cta-btn:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(181, 132, 41, 0.48);
         }
 
-        /* Animaciones suaves de modales */
-        @keyframes modalFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(14px) scale(0.97);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+        /* Ecualizador animado para el botón Nuestra Melodía */
+        .eq-bar {
+            width: 3px;
+            height: 6px;
+            background-color: #9a7328;
+            border-radius: 2px;
+            transition: height 0.2s ease;
         }
-        .animate-modal {
-            animation: modalFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        .playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s infinite ease-in-out; }
+        .playing .eq-bar:nth-child(2) { animation: eqBounce 0.55s infinite ease-in-out 0.15s; }
+        .playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s infinite ease-in-out 0.3s; }
+        .playing .eq-bar:nth-child(4) { animation: eqBounce 0.6s infinite ease-in-out 0.1s; }
+        .playing .eq-bar:nth-child(5) { animation: eqBounce 0.75s infinite ease-in-out 0.25s; }
+
+        @keyframes eqBounce {
+            0%, 100% { height: 5px; }
+            50% { height: 18px; }
         }
 
-        /* Ocultar barra de scroll horizontal en móviles */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        /* Animación de entrada de modales */
+        @keyframes modalPop {
+            from { opacity: 0; transform: translateY(16px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        .animate-pop {
+            animation: modalPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
     </style>
 </head>
-<body class="relative bg-space text-white">
+<body class="relative min-h-screen flex flex-col items-center justify-center selection:bg-shimmerGold/30">
 
-    <!-- Lienzo principal de Ultra Alta Definición (Mapa Estelar + Partículas + Estrellas Fugaces) -->
-    <canvas id="starCanvas"></canvas>
+    <!-- Fondo celestial con estrellas titilantes, constelaciones y astrolabio -->
+    <canvas id="skyCanvas"></canvas>
 
-    <!-- Encabezado flotante sutil (se oculta en modo Póster Limpio) -->
-    <header id="topBar" class="fixed top-3 left-0 right-0 z-20 px-4 flex items-center justify-between pointer-events-none transition-opacity duration-500">
-        <div class="pointer-events-auto glass-panel px-3.5 py-1.5 rounded-full flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-champagne animate-pulse"></span>
-            <span class="text-[11px] sm:text-xs tracking-[0.18em] uppercase text-champagneLight font-medium">
-                02 • DIC • 1999 — MI REINA
+    <!-- Efectos de partículas doradas y corazones flotantes -->
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- ==================== FASE 1: SOBRE CERRADO CON SELLO DE LACRE ==================== -->
+    <main id="envelopeScene" class="envelope-stage relative z-20 flex flex-col items-center justify-center min-h-screen w-full px-4 py-8">
+        
+        <div class="text-center mb-6 sm:mb-8">
+            <span class="inline-block text-[11px] sm:text-xs uppercase tracking-[0.28em] text-shimmerGold/85 font-medium mb-1">
+                Bajo el mismo cielo • 5 Años
             </span>
+            <h1 class="font-script text-4xl sm:text-5xl text-[#fae8be] drop-shadow-[0_2px_12px_rgba(230,193,110,0.35)]">
+                Una carta para ti, Mi Reina
+            </h1>
         </div>
 
-        <button id="btnAudio" onclick="toggleAudio()" class="pointer-events-auto glass-btn px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs text-white/90" title="Activar o silenciar melodía celestial">
-            <span id="audioIcon">🔇</span>
-            <span id="audioLabel" class="hidden sm:inline">Melodía Estelar</span>
-        </button>
-    </header>
-
-    <!-- Botón flotante para restaurar UI cuando está en Modo Póster HD -->
-    <div id="posterExitBar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 hidden opacity-0 transition-opacity duration-300 flex items-center gap-2.5">
-        <button onclick="downloadHighResPoster()" class="glass-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-champagneLight border-champagne/50 flex items-center gap-2 shadow-lg">
-            <span>⬇️</span> Descargar Póster PNG (4K)
-        </button>
-        <button onclick="togglePosterMode(false)" class="glass-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-2 shadow-lg">
-            <span>👁️</span> Mostrar Controles
-        </button>
-    </div>
-
-    <!-- Barra de Controles Interactivos Inferior -->
-    <nav id="bottomDock" class="fixed bottom-3 sm:bottom-5 left-0 right-0 z-20 px-3 flex justify-center pointer-events-none transition-opacity duration-500">
-        <div class="pointer-events-auto glass-panel p-1.5 sm:p-2 rounded-2xl sm:rounded-full max-w-full overflow-x-auto no-scrollbar flex items-center gap-1.5 sm:gap-2">
+        <!-- Sobre 3D Vintage -->
+        <div id="envelopeBox" onclick="openEnvelopeSequence()" class="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir sobre de aniversario">
             
-            <button id="btnWish" onclick="triggerWishExperience()" class="glass-btn shrink-0 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-medium text-champagneLight flex items-center gap-1.5">
-                <span>✨</span>
-                <span>Pedir un Deseo</span>
-            </button>
-
-            <button id="btnExplore" onclick="toggleExploreMode()" class="glass-btn shrink-0 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-1.5">
-                <span>🔭</span>
-                <span>Explorar Estrellas</span>
-            </button>
-
-            <button id="btnLetter" onclick="openModal('modalLetter')" class="glass-btn shrink-0 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-1.5">
-                <span>💌</span>
-                <span>Carta Estelar</span>
-            </button>
-
-            <button id="btnCounter" onclick="openModal('modalCounter')" class="glass-btn shrink-0 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-1.5">
-                <span>⏳</span>
-                <span>Tiempo Brillando</span>
-            </button>
-
-            <button id="btnPoster" onclick="togglePosterMode(true)" class="glass-btn shrink-0 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-1.5">
-                <span>🖼️</span>
-                <span>Póster HD</span>
-            </button>
-
-        </div>
-    </nav>
-
-    <!-- Banner de ayuda rápida al activar Explorar Estrellas -->
-    <div id="exploreHint" class="fixed top-14 left-1/2 -translate-x-1/2 z-20 hidden pointer-events-none">
-        <div class="glass-panel px-4 py-1.5 rounded-full text-xs text-champagneLight text-center whitespace-nowrap animate-bounce">
-            ✨ Toca cualquier estrella brillante en el mapa para leer su secreto
-        </div>
-    </div>
-
-    <!-- ==================== MODAL 1: PEDIR UN DESEO ==================== -->
-    <div id="modalWish" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
-        <div class="glass-panel animate-modal w-full max-w-md rounded-3xl p-6 sm:p-7 relative text-center">
-            <button onclick="closeModal('modalWish')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition">✕</button>
-            
-            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-champagne/15 border border-champagne/40 flex items-center justify-center text-2xl">
-                🌠
-            </div>
-            <h2 class="font-cinzel text-xl sm:text-2xl text-champagneLight tracking-wide mb-1">
-                Pide un Deseo de Cumpleaños
-            </h2>
-            <p class="font-cormorant italic text-base sm:text-lg text-white/80 mb-4">
-                Las estrellas de esta noche escuchan hoy tu corazón, Mi reina.
-            </p>
-
-            <div id="wishFormContainer">
-                <textarea id="wishInput" rows="3" placeholder="Escribe aquí tu deseo más especial para este nuevo año de vida..." class="w-full rounded-2xl bg-white/5 border border-white/15 focus:border-champagne/70 focus:outline-none p-3.5 text-sm text-white placeholder-white/40 resize-none mb-4 select-text"></textarea>
-
-                <button id="btnSendWish" onclick="launchWishToUniverse()" class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-[#d8b168] to-[#f3d08a] text-space font-semibold text-sm tracking-wide hover:brightness-110 transition shadow-lg shadow-champagne/20 flex items-center justify-center gap-2">
-                    <span>✨</span>
-                    <span id="btnSendWishText">Lanzar Deseo al Universo</span>
-                </button>
+            <!-- Fondo interior del sobre -->
+            <div class="envelope-back">
+                <div class="absolute inset-2.5 rounded-lg border border-bronzeGold/25 pointer-events-none"></div>
             </div>
 
-            <div id="wishFeedback" class="hidden space-y-3 mt-1">
-                <div class="p-3.5 rounded-2xl bg-champagne/15 border border-champagne/40 text-champagneLight text-xs sm:text-sm leading-relaxed">
-                    <p id="wishStatusMsg">✨ ¡Tu deseo ha sido lanzado al universo y enviado con éxito!</p>
+            <!-- Carta doblada que asoma al abrir -->
+            <div class="envelope-inner-sheet">
+                <span class="font-script text-2xl text-bronzeGold">Feliz 5° Aniversario</span>
+                <div class="w-24 h-[1px] bg-bronzeGold/35 mt-1"></div>
+            </div>
+
+            <!-- Bolsillo frontal SVG (solapas izquierda, derecha e inferior) -->
+            <div class="envelope-front-pocket">
+                <svg viewBox="0 0 460 310" preserveAspectRatio="none" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="leftFlapGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f3e6c8"/>
+                            <stop offset="100%" stop-color="#e5d3ab"/>
+                        </linearGradient>
+                        <linearGradient id="rightFlapGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#f3e6c8"/>
+                            <stop offset="100%" stop-color="#e5d3ab"/>
+                        </linearGradient>
+                        <linearGradient id="bottomFlapGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#f7edd6"/>
+                            <stop offset="100%" stop-color="#ead9b5"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Solapa izquierda -->
+                    <polygon points="0,0 235,165 0,310" fill="url(#leftFlapGrad)" stroke="rgba(168,126,48,0.28)" stroke-width="1"/>
+                    <!-- Solapa derecha -->
+                    <polygon points="460,0 225,165 460,310" fill="url(#rightFlapGrad)" stroke="rgba(168,126,48,0.28)" stroke-width="1"/>
+                    <!-- Solapa inferior -->
+                    <polygon points="0,310 230,148 460,310" fill="url(#bottomFlapGrad)" stroke="rgba(168,126,48,0.38)" stroke-width="1.2"/>
+                    <!-- Filigrana dorada sutil en el borde inferior -->
+                    <polyline points="14,302 230,158 446,302" fill="none" stroke="rgba(184,142,63,0.45)" stroke-width="1" stroke-dasharray="4 3"/>
+                </svg>
+            </div>
+
+            <!-- Solapa superior triangular que rota en 3D -->
+            <div class="envelope-top-flap">
+                <svg viewBox="0 0 460 180" preserveAspectRatio="none" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="topFlapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f9f0dc"/>
+                            <stop offset="100%" stop-color="#e6d3aa"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="0,0 460,0 230,175" fill="url(#topFlapGrad)" stroke="rgba(168,126,48,0.45)" stroke-width="1.2"/>
+                    <polyline points="16,6 230,164 444,6" fill="none" stroke="rgba(184,142,63,0.45)" stroke-width="1"/>
+                </svg>
+            </div>
+
+            <!-- Sello de Lacre Dorado -->
+            <div id="waxSeal" class="wax-seal">
+                <!-- Emblema Loto / Estrella en SVG -->
+                <svg class="w-8 h-8 text-[#fff6d6] drop-shadow-[0_1px_2px_rgba(95,63,10,0.8)] mb-0.5" viewBox="0 0 36 36" fill="none">
+                    <path d="M18 4C18 4 21.5 11.5 21.5 16.5C21.5 19.5 19.8 21.5 18 21.5C16.2 21.5 14.5 19.5 14.5 16.5C14.5 11.5 18 4 18 4Z" fill="currentColor"/>
+                    <path d="M18 21.5C18 21.5 11.5 20.5 8 15.5C6.5 13.3 6.5 10.5 6.5 10.5C6.5 10.5 11.5 11.5 14.8 15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M18 21.5C18 21.5 24.5 20.5 28 15.5C29.5 13.3 29.5 10.5 29.5 10.5C29.5 10.5 24.5 11.5 21.2 15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M10 24.5C13 26.5 23 26.5 26 24.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="18" cy="29.5" r="1.5" fill="currentColor"/>
+                </svg>
+                <span class="text-[7.5px] font-semibold uppercase tracking-[0.14em] text-[#fff6d6] leading-tight text-center px-2 drop-shadow-[0_1px_1px_rgba(80,50,5,0.8)]">
+                    Para Mi Reina<br>• 5 Años •
+                </span>
+            </div>
+        </div>
+
+        <!-- Indicador pulsante para tocar la pantalla -->
+        <button onclick="openEnvelopeSequence()" class="mt-8 px-5 py-2.5 rounded-full bg-white/5 border border-shimmerGold/35 backdrop-blur-md text-shimmerGold text-xs sm:text-sm tracking-wide animate-pulse hover:bg-shimmerGold/15 transition">
+            Toca la pantalla para abrir tu carta ✨
+        </button>
+    </main>
+
+    <!-- ==================== FASE 2: CARTA DESPLEGADA DE 5° ANIVERSARIO ==================== -->
+    <section id="letterScene" class="letter-container hidden relative z-20 w-full max-w-2xl mx-auto px-3 sm:px-5 py-6 sm:py-10">
+        
+        <article class="parchment-texture gold-frame rounded-2xl sm:rounded-3xl p-5 sm:p-9 relative overflow-hidden">
+            
+            <!-- Ornamentos dorados en las 4 esquinas -->
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 text-bronzeGold/55 absolute top-2.5 left-2.5 pointer-events-none" viewBox="0 0 64 64" fill="none">
+                <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 34V18C10 13.5817 13.5817 10 18 10H34" stroke="currentColor" stroke-width="1"/>
+                <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+            </svg>
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 text-bronzeGold/55 absolute top-2.5 right-2.5 pointer-events-none rotate-90" viewBox="0 0 64 64" fill="none">
+                <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 34V18C10 13.5817 13.5817 10 18 10H34" stroke="currentColor" stroke-width="1"/>
+                <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+            </svg>
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 text-bronzeGold/55 absolute bottom-2.5 left-2.5 pointer-events-none -rotate-90" viewBox="0 0 64 64" fill="none">
+                <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 34V18C10 13.5817 13.5817 10 18 10H34" stroke="currentColor" stroke-width="1"/>
+                <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+            </svg>
+            <svg class="w-12 h-12 sm:w-16 sm:h-16 text-bronzeGold/55 absolute bottom-2.5 right-2.5 pointer-events-none rotate-180" viewBox="0 0 64 64" fill="none">
+                <path d="M4 44V16C4 9.37258 9.37258 4 16 4H44" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10 34V18C10 13.5817 13.5817 10 18 10H34" stroke="currentColor" stroke-width="1"/>
+                <circle cx="16" cy="16" r="2.5" fill="currentColor"/>
+            </svg>
+
+            <!-- Marca de agua de rosa de los vientos en la esquina inferior derecha -->
+            <svg class="w-40 h-40 text-bronzeGold/[0.07] absolute -bottom-8 -right-8 pointer-events-none" viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="1"/>
+                <circle cx="50" cy="50" r="36" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2 2"/>
+                <polygon points="50,4 56,44 96,50 56,56 50,96 44,56 4,50 44,44" fill="currentColor"/>
+            </svg>
+
+            <!-- Encabezado de la Carta -->
+            <header class="text-center pt-2 pb-5">
+                <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-[#f3d88c] to-[#b6862c] text-[#fff8e1] shadow-md mb-2 border border-white/60">
+                    <span class="text-base">👑</span>
+                </div>
+                <h1 class="font-script text-4xl sm:text-6xl text-bronzeGold leading-tight drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]">
+                    Feliz 5° Aniversario, Mi Reina
+                </h1>
+                <p class="font-serif italic text-base sm:text-xl text-inkBrown/80 mt-1">
+                    Cinco años escribiendo nuestra historia bajo el mismo cielo ✨
+                </p>
+            </header>
+
+            <!-- Pliegue horizontal 1 -->
+            <div class="paper-crease my-3"></div>
+
+            <!-- Galería 2x2 de Fotos Tipo Polaroid con Washi Tape -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7 my-6 px-1 sm:px-3">
+                
+                <!-- Polaroid 1 -->
+                <div class="polaroid-card -rotate-1 cursor-pointer" onclick="openPhotoModal(0)">
+                    <div class="washi-tape"></div>
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-xs bg-[#efe4cc] relative">
+                        <img id="photoImg0" src="IMG-20260905-WA0055.jpg" alt="Donde late nuestro corazón" class="w-full h-full object-cover" onerror="handleImageFallback(0)">
+                        <div id="photoFallback0" class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[#f5e7cb] to-[#e6cfa3]">
+                            <span class="text-3xl mb-1">❤️</span>
+                            <span class="font-serif italic text-sm text-inkBrown/85">Donde late nuestro corazón</span>
+                            <button type="button" onclick="event.stopPropagation(); triggerPhotoUpload(0)" class="mt-2 px-2.5 py-1 rounded-full bg-white/80 text-[10px] font-medium text-bronzeGold border border-bronzeGold/30 hover:bg-white">
+                                + Elegir foto
+                            </button>
+                        </div>
+                    </div>
+                    <p class="font-serif italic text-center text-base sm:text-lg text-inkBrown mt-2.5">
+                        Donde late nuestro corazón
+                    </p>
                 </div>
 
-                <div class="p-3 rounded-2xl bg-white/5 border border-white/10 text-left">
-                    <span class="text-[10px] uppercase tracking-widest text-champagne/80 block mb-1">Tu deseo guardado:</span>
-                    <p id="wishSavedPreview" class="font-cormorant italic text-base text-white/95"></p>
+                <!-- Polaroid 2 -->
+                <div class="polaroid-card rotate-1 cursor-pointer" onclick="openPhotoModal(1)">
+                    <div class="washi-tape" style="transform: translateX(-50%) rotate(2.5deg);"></div>
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-xs bg-[#efe4cc] relative">
+                        <img id="photoImg1" src="IMG-20260905-WA0053.jpg" alt="Tu risa, mi lugar favorito" class="w-full h-full object-cover" onerror="handleImageFallback(1)">
+                        <div id="photoFallback1" class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[#f5e7cb] to-[#e6cfa3]">
+                            <span class="text-3xl mb-1">✨</span>
+                            <span class="font-serif italic text-sm text-inkBrown/85">Tu risa, mi lugar favorito</span>
+                            <button type="button" onclick="event.stopPropagation(); triggerPhotoUpload(1)" class="mt-2 px-2.5 py-1 rounded-full bg-white/80 text-[10px] font-medium text-bronzeGold border border-bronzeGold/30 hover:bg-white">
+                                + Elegir foto
+                            </button>
+                        </div>
+                    </div>
+                    <p class="font-serif italic text-center text-base sm:text-lg text-inkBrown mt-2.5">
+                        Tu risa, mi lugar favorito
+                    </p>
                 </div>
-                                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <a id="wishMailtoBackup" href="#" class="glass-btn py-2.5 px-3 rounded-xl text-xs font-medium text-champagneLight flex items-center justify-center gap-1.5">
-                        <span>✉️</span>
-                        <span>Abrir en correo</span>
-                    </a>
-                    <button onclick="copyWishText()" class="glass-btn py-2.5 px-3 rounded-xl text-xs font-medium text-white flex items-center justify-center gap-1.5">
-                        <span>📋</span>
-                        <span>Copiar deseo</span>
+
+                <!-- Polaroid 3 -->
+                <div class="polaroid-card rotate-1 cursor-pointer" onclick="openPhotoModal(2)">
+                    <div class="washi-tape" style="transform: translateX(-50%) rotate(-1.5deg);"></div>
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-xs bg-[#efe4cc] relative">
+                        <img id="photoImg2" src="IMG-20260905-WA0041.jpg" alt="De la mano por siempre" class="w-full h-full object-cover" onerror="handleImageFallback(2)">
+                        <div id="photoFallback2" class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[#f5e7cb] to-[#e6cfa3]">
+                            <span class="text-3xl mb-1">🤝</span>
+                            <span class="font-serif italic text-sm text-inkBrown/85">De la mano por siempre</span>
+                            <button type="button" onclick="event.stopPropagation(); triggerPhotoUpload(2)" class="mt-2 px-2.5 py-1 rounded-full bg-white/80 text-[10px] font-medium text-bronzeGold border border-bronzeGold/30 hover:bg-white">
+                                + Elegir foto
+                            </button>
+                        </div>
+                    </div>
+                    <p class="font-serif italic text-center text-base sm:text-lg text-inkBrown mt-2.5">
+                        De la mano por siempre
+                    </p>
+                </div>
+
+                <!-- Polaroid 4 -->
+                <div class="polaroid-card -rotate-1 cursor-pointer" onclick="openPhotoModal(3)">
+                    <div class="washi-tape" style="transform: translateX(-50%) rotate(1.8deg);"></div>
+                    <div class="aspect-[4/3] w-full overflow-hidden rounded-xs bg-[#efe4cc] relative">
+                        <img id="photoImg3" src="IMG-20260905-WA0044.jpg" alt="Aventuras inolvidables" class="w-full h-full object-cover" onerror="handleImageFallback(3)">
+                        <div id="photoFallback3" class="hidden absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-[#f5e7cb] to-[#e6cfa3]">
+                            <span class="text-3xl mb-1">🌄</span>
+                            <span class="font-serif italic text-sm text-inkBrown/85">Aventuras inolvidables</span>
+                            <button type="button" onclick="event.stopPropagation(); triggerPhotoUpload(3)" class="mt-2 px-2.5 py-1 rounded-full bg-white/80 text-[10px] font-medium text-bronzeGold border border-bronzeGold/30 hover:bg-white">
+                                + Elegir foto
+                            </button>
+                        </div>
+                    </div>
+                    <p class="font-serif italic text-center text-base sm:text-lg text-inkBrown mt-2.5">
+                        Aventuras inolvidables
+                    </p>
+                </div>
+            </div>
+
+            <!-- Input oculto para cargar foto local en caso de fallback (permite elegir 1 o las 4 juntas) -->
+            <input type="file" id="localPhotoInput" accept="image/*" multiple class="hidden" onchange="handleLocalPhotoSelected(event)">
+
+            <!-- Pliegue horizontal 2 -->
+            <div class="paper-crease my-4"></div>
+
+            <!-- Mensaje Romántico Central -->
+            <div class="px-2 sm:px-6 py-3 text-center">
+                <p class="font-serif italic text-xl sm:text-2xl text-inkBrown leading-relaxed">
+                    “Mi reina, hoy cumplimos 5 años de caminar juntos de la mano. Gracias por cada risa, cada viaje, cada abrazo y por ser mi paz en medio de todo. Mirar al cielo y saber que eres mi estrella más brillante es mi mayor felicidad. Cinco años son apenas el comienzo de toda una vida a tu lado. Te amo con todo mi ser, hoy más que el primer día. ❤️”
+                </p>
+            </div>
+
+            <!-- Botones Interactivos dentro de la Carta -->
+            <div class="mt-6 pt-2 space-y-3 max-w-lg mx-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    
+                    <!-- Botón 1: Nuestra historia en números -->
+                    <button onclick="openModal('modalNumbers')" class="vintage-btn rounded-xl p-3.5 flex items-center gap-3 text-left">
+                        <span class="w-9 h-9 rounded-lg bg-bronzeGold/12 flex items-center justify-center text-lg shrink-0">✨</span>
+                        <div>
+                            <div class="text-xs sm:text-sm font-semibold text-inkBrown">Nuestra historia en números</div>
+                            <div class="text-[11px] text-inkBrown/70">1,826 días de amor • 5 años</div>
+                        </div>
                     </button>
+
+                    <!-- Botón 2: Nuestra Melodía -->
+                    <button id="btnMelody" onclick="toggleMelody()" class="vintage-btn rounded-xl p-3.5 flex items-center justify-between text-left">
+                        <div class="flex items-center gap-3 min-w-0 pr-2">
+                            <span class="w-9 h-9 rounded-lg bg-bronzeGold/12 flex items-center justify-center text-lg shrink-0">🎵</span>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-semibold text-inkBrown">Nuestra Melodía</div>
+                                <div id="melodySubtext" class="text-[11px] text-inkBrown/75 truncate">♪ A Dónde Vamos — Morat</div>
+                            </div>
+                        </div>
+                        <div id="eqVisualizer" class="flex items-end gap-0.5 h-5 pr-1 shrink-0">
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                        </div>
+                    </button>
+
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- ==================== MODAL 2: INFORMACIÓN DE ESTRELLA ==================== -->
-    <div id="modalStarInfo" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-        <div class="glass-panel animate-modal w-full max-w-md rounded-3xl p-6 sm:p-7 relative">
-            <button onclick="closeModal('modalStarInfo')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition">✕</button>
-            
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-11 h-11 rounded-2xl bg-champagne/15 border border-champagne/40 flex items-center justify-center text-xl">
-                    ⭐
+                <!-- Panel Integrado de YouTube (Estilo Dorado y Crema Vintage) -->
+                <div id="youtubePlayerPanel" class="hidden rounded-2xl bg-gradient-to-b from-[#fcf7ea] to-[#f1e3c4] border border-bronzeGold/45 p-3 sm:p-4 shadow-inner transition-all duration-300">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-bronzeGold animate-ping"></span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-bronzeGold">
+                                Morat — A Dónde Vamos
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="seekYoutubeTo(164)" class="px-2.5 py-1 rounded-lg bg-bronzeGold text-[#fff9ea] text-[10px] sm:text-[11px] font-medium hover:brightness-110 transition shadow-xs">
+                                ✨ 02:44 • Hoy somos la prueba...
+                            </button>
+                            <button type="button" onclick="seekYoutubeTo(0)" class="px-2.5 py-1 rounded-lg bg-white/85 border border-bronzeGold/35 text-inkBrown text-[10px] sm:text-[11px] font-medium hover:bg-white transition">
+                                00:00 • Completa
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Marco dorado del video oficial de YouTube -->
+                    <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-bronzeGold/50 bg-[#14100a] shadow-md">
+                        <div id="ytPlayerMount" class="w-full h-full"></div>
+
+                        <!-- Respaldo elegante si se abre localmente (file://) o YouTube bloquea el embed (Error 153) -->
+                        <div id="ytFallbackCard" class="hidden absolute inset-0 parchment-texture flex flex-col items-center justify-center p-4 text-center">
+                            <span class="text-2xl mb-1">🎶</span>
+                            <p class="font-serif italic text-base sm:text-lg text-inkBrown font-semibold leading-tight">
+                                Morat — A Dónde Vamos
+                            </p>
+                            <p id="ytFallbackReason" class="text-[11px] sm:text-xs text-inkBrown/75 mt-1 max-w-xs leading-snug">
+                                YouTube requiere abrir la página desde un enlace web (como GitHub Pages) para reproducir el video aquí dentro.
+                            </p>
+                            <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
+                                <a id="ytExternalLink" href="https://www.youtube.com/watch?v=TYrcdhots80&t=164s" target="_blank" rel="noopener noreferrer" class="gold-cta-btn px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+                                    <span>▶️</span>
+                                    <span id="ytExternalLabel">Escuchar en YouTube (02:44)</span>
+                                </a>
+                                <button type="button" onclick="toggleLocalAmbientLoop()" class="vintage-btn px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+                                    <span>🎵</span>
+                                    <span id="localChimeLabel">Melodía aquí</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fragmento de la letra destacado -->
+                    <div class="mt-3 pt-2.5 border-t border-bronzeGold/20 text-center px-1">
+                        <p class="font-serif italic text-sm sm:text-base text-inkBrown/90 leading-snug">
+                            “Hoy somos la prueba de que dos extraños, con algo de suerte, por más de mil años, se siguen diciendo: ¿A dónde vamos? ... Somos la prueba de que existe amor a primera vista.”
+                        </p>
+                    </div>
                 </div>
-                <div>
-                    <span id="starConstellation" class="text-[11px] uppercase tracking-[0.2em] text-champagne block">Constelación</span>
-                    <h3 id="starName" class="font-cinzel text-xl sm:text-2xl text-white font-semibold">Nombre Estrella</h3>
-                </div>
-            </div>
 
-            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 mb-4">
-                <p class="text-[11px] uppercase tracking-wider text-champagne/80 mb-1">🔭 Dato Astronómico (02 Dic 1999)</p>
-                <p id="starAstroFact" class="text-xs sm:text-sm text-white/80 leading-relaxed"></p>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-champagne/10 border border-champagne/30">
-                <p class="text-[11px] uppercase tracking-wider text-champagne mb-1">💛 Mensaje para Mi reina</p>
-                <p id="starRomanticMsg" class="font-cormorant italic text-lg sm:text-xl text-champagneLight leading-snug"></p>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL 3: CARTA ESTELAR ==================== -->
-    <div id="modalLetter" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-        <div class="glass-panel animate-modal w-full max-w-lg rounded-3xl p-6 sm:p-8 relative max-h-[85vh] flex flex-col">
-            <button onclick="closeModal('modalLetter')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition">✕</button>
-            
-            <div class="text-center mb-4 shrink-0">
-                <span class="text-xs uppercase tracking-[0.25em] text-champagne">2 de Diciembre</span>
-                <h2 class="font-cinzel text-2xl sm:text-3xl text-white mt-1">Para Mi reina</h2>
-                <div class="w-16 h-[1px] bg-champagne/50 mx-auto mt-3"></div>
-            </div>
-
-            <div class="overflow-y-auto custom-scroll pr-1 space-y-4 font-cormorant text-lg sm:text-xl text-white/90 leading-relaxed text-justify">
-                <p>
-                    Querida <span class="text-champagneLight font-semibold">Mi reina</span>,
-                </p>
-                <p>
-                    El <span class="text-champagneLight">2 de diciembre de 1999</span>, el firmamento dibujó esta constelación exacta de luces. Cada estrella que ves en este mapa estaba ahí arriba anunciando que llegaba al mundo alguien verdaderamente extraordinaria.
-                </p>
-                <p>
-                    Hoy celebro tu vida, tu sonrisa que ilumina incluso los días más nublados y esa luz propia que hace que todo a tu alrededor sea más bonito. De todas las estrellas que existen en el universo, ninguna brilla con tanta calidez y magia como tú.
-                </p>
-                <p>
-                    Que este nuevo año de vida te regale sueños cumplidos, salud infinita, momentos inolvidables y motivos de sobra para seguir brillando tan alto como siempre.
-                </p>
-                <p class="text-right italic text-champagneLight pt-2">
-                    ¡Feliz cumpleaños, Mi reina! ✨💛
-                </p>
-            </div>
-
-            <div class="mt-5 pt-3 border-t border-white/10 flex justify-center shrink-0">
-                <button onclick="closeModal('modalLetter'); triggerWishExperience();" class="px-5 py-2.5 rounded-full bg-champagne/20 hover:bg-champagne/30 border border-champagne/50 text-champagneLight text-xs sm:text-sm font-medium transition">
-                    🌠 Pedir un deseo ahora
+                <!-- Botón 3: Promesa para los próximos años -->
+                <button onclick="triggerPromiseCelebration()" class="gold-cta-btn w-full rounded-xl py-3.5 px-5 font-semibold text-sm sm:text-base flex items-center justify-center gap-2">
+                    <span>❤️</span>
+                    <span>Promesa para los próximos años</span>
                 </button>
             </div>
+
+        </article>
+    </section>
+
+    <!-- ==================== MODAL 1: NUESTRA HISTORIA EN NÚMEROS ==================== -->
+    <div id="modalNumbers" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="parchment-texture gold-frame animate-pop w-full max-w-md rounded-3xl p-6 sm:p-7 relative text-inkBrown max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modalNumbers')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-bronzeGold/15 hover:bg-bronzeGold/25 flex items-center justify-center text-inkBrown font-semibold transition">✕</button>
+
+            <div class="text-center mb-4">
+                <span class="text-[11px] uppercase tracking-[0.22em] text-bronzeGold font-semibold">5 Años Juntos</span>
+                <h2 class="font-script text-3xl sm:text-4xl text-bronzeGold mt-0.5">Nuestra Historia en Números</h2>
+            </div>
+
+            <!-- Cuadrícula de contadores -->
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <div class="p-3 rounded-2xl bg-white/75 border border-bronzeGold/30 text-center">
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-bronzeGold">5</div>
+                    <div class="text-[10px] uppercase tracking-widest text-inkBrown/70">Años</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/75 border border-bronzeGold/30 text-center">
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-bronzeGold">60</div>
+                    <div class="text-[10px] uppercase tracking-widest text-inkBrown/70">Meses</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/75 border border-bronzeGold/30 text-center">
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-inkBrown">1,826</div>
+                    <div class="text-[10px] uppercase tracking-widest text-inkBrown/70">Días</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/75 border border-bronzeGold/30 text-center">
+                    <div class="font-serif text-2xl sm:text-3xl font-bold text-inkBrown">43,824</div>
+                    <div class="text-[10px] uppercase tracking-widest text-inkBrown/70">Horas</div>
+                </div>
+            </div>
+
+            <!-- Contador en vivo de segundos -->
+            <div class="p-3 rounded-2xl bg-gradient-to-r from-[#f6e8c8] to-[#efe0bd] border border-bronzeGold/40 text-center mb-4">
+                <div id="liveSecondsCount" class="font-serif text-xl sm:text-2xl font-bold text-bronzeGold">157,766,400</div>
+                <div class="text-[10px] uppercase tracking-widest text-inkBrown/75">Segundos latiendo juntos (y contando ✨)</div>
+            </div>
+
+            <!-- 5 Hitos -->
+            <div class="space-y-2 text-xs sm:text-sm">
+                <div class="p-2.5 rounded-xl bg-white/60 border border-bronzeGold/20 flex items-center gap-2.5">
+                    <span>🌟</span>
+                    <span><strong>1er Año:</strong> El comienzo de nuestra magia</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/60 border border-bronzeGold/20 flex items-center gap-2.5">
+                    <span>🧭</span>
+                    <span><strong>2do Año:</strong> Descubriendo nuestro mundo</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/60 border border-bronzeGold/20 flex items-center gap-2.5">
+                    <span>🌱</span>
+                    <span><strong>3er Año:</strong> Creciendo juntos cada día</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/60 border border-bronzeGold/20 flex items-center gap-2.5">
+                    <span>💫</span>
+                    <span><strong>4to Año:</strong> Complicidad inquebrantable</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-bronzeGold/15 border border-bronzeGold/40 flex items-center gap-2.5">
+                    <span>👑</span>
+                    <span><strong>5to Año:</strong> Nuestro universo entero</span>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- ==================== MODAL 4: TIEMPO BRILLANDO ==================== -->
-    <div id="modalCounter" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
-        <div class="glass-panel animate-modal w-full max-w-md rounded-3xl p-6 sm:p-7 relative text-center">
-            <button onclick="closeModal('modalCounter')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition">✕</button>
-            
-            <span class="text-xs uppercase tracking-[0.22em] text-champagne">Desde el 2 de diciembre de 1999</span>
-            <h2 class="font-cinzel text-xl sm:text-2xl text-white mt-1 mb-2">
-                Tiempo Iluminando el Mundo
+    <!-- ==================== MODAL 2: PROMESA PARA LOS PRÓXIMOS AÑOS ==================== -->
+    <div id="modalPromise" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="parchment-texture gold-frame animate-pop w-full max-w-md rounded-3xl p-6 sm:p-8 relative text-center text-inkBrown">
+            <button onclick="closeModal('modalPromise')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-bronzeGold/15 hover:bg-bronzeGold/25 flex items-center justify-center text-inkBrown font-semibold transition">✕</button>
+
+            <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-gradient-to-br from-[#f3d88c] to-[#b6862c] flex items-center justify-center text-2xl shadow-md border border-white/70">
+                💍
+            </div>
+
+            <span class="text-[11px] uppercase tracking-[0.24em] text-bronzeGold font-semibold">Voto Estelar</span>
+            <h2 class="font-script text-3xl sm:text-4xl text-bronzeGold mt-1 mb-3">
+                Mi Promesa Contigo
             </h2>
-            <p class="font-cormorant italic text-base sm:text-lg text-white/75 mb-5">
-                Cada segundo desde que naciste, Mi reina, ha hecho este universo un lugar mejor.
+
+            <p class="font-serif italic text-lg sm:text-xl text-inkBrown leading-relaxed mb-6">
+                “Prometo seguir tomándote de la mano en cada aventura, celebrar cada uno de tus sueños como míos, cuidarte en los días nublados y amarte bajo cada cielo que nos quede por recorrer. Estos 5 años son solo el prólogo de nuestra eternidad, Mi Reina.”
             </p>
 
-            <div class="grid grid-cols-3 gap-2.5 mb-3">
-                <div class="p-3 rounded-2xl bg-white/5 border border-champagne/30">
-                    <div id="cntYears" class="font-cinzel text-2xl sm:text-3xl text-champagneLight font-bold">27</div>
-                    <div class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Años</div>
-                </div>
-                <div class="p-3 rounded-2xl bg-white/5 border border-white/15">
-                    <div id="cntDays" class="font-cinzel text-2xl sm:text-3xl text-white font-bold">0</div>
-                    <div class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Días</div>
-                </div>
-                <div class="p-3 rounded-2xl bg-white/5 border border-white/15">
-                    <div id="cntHours" class="font-cinzel text-2xl sm:text-3xl text-white font-bold">0</div>
-                    <div class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Horas</div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 mb-4">
-                <div class="p-2.5 rounded-2xl bg-white/5 border border-white/15">
-                    <div id="cntMinutes" class="font-cinzel text-xl sm:text-2xl text-white font-semibold">0</div>
-                    <div class="text-[10px] uppercase tracking-widest text-white/60">Minutos</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-champagne/10 border border-champagne/40">
-                    <div id="cntSeconds" class="font-cinzel text-xl sm:text-2xl text-champagneLight font-semibold">0</div>
-                    <div class="text-[10px] uppercase tracking-widest text-champagne/80">Segundos</div>
-                </div>
-            </div>
-
-            <p class="text-xs text-white/60">
-                Total: <span id="cntTotalDays" class="text-champagneLight font-medium">9,862</span> días de luz pura ✨
-            </p>
+            <button onclick="replayEnvelopeOpening()" class="vintage-btn w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+                <span>✉️</span>
+                <span>Cerrar sobre de nuevo</span>
+            </button>
         </div>
     </div>
 
-    <!-- Notificación Toast Flotante -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
-        <div id="toastText" class="glass-panel px-4 py-2 rounded-full text-xs sm:text-sm text-champagneLight shadow-xl whitespace-nowrap">
-            ✨ Notificación
+    <!-- ==================== MODAL 3: LIGHTBOX DE RECUERDO POLAROID ==================== -->
+    <div id="modalPhoto" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="parchment-texture gold-frame animate-pop w-full max-w-md rounded-2xl p-4 sm:p-5 relative text-center text-inkBrown">
+            <button onclick="closeModal('modalPhoto')" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-shimmerGold text-midnight font-bold shadow-lg flex items-center justify-center hover:scale-105 transition">✕</button>
+
+            <div class="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#efe4cc] mb-3 border border-bronzeGold/30">
+                <img id="lightboxImg" src="" alt="Recuerdo" class="w-full h-full object-cover">
+            </div>
+
+            <h3 id="lightboxTitle" class="font-script text-3xl text-bronzeGold">Título</h3>
+            <p id="lightboxNote" class="font-serif italic text-base sm:text-lg text-inkBrown/85 mt-1 px-2"></p>
         </div>
     </div>
 
     <script>
         /**
          * ============================================================================
-         * CONFIGURACIÓN DE DESTINO PARA LOS DESEOS DE MI REINA
+         * 1. FONDO CELESTIAL ANIMADO (ESTRELLAS, CONSTELACIONES, ESTRELLAS FUGACES Y ASTROLABIO)
          * ============================================================================
          */
-        const DESTINATION_EMAIL = "marck431copia@gmail.com";
-        // Opcional: Pega aquí la URL de tu Web App de Google Apps Script si deseas guardarlo también directo en Google Drive / Sheets
-        const GOOGLE_DRIVE_WEBHOOK_URL = "";
+        const skyCanvas = document.getElementById('skyCanvas');
+        const skyCtx = skyCanvas.getContext('2d');
+        const fxCanvas = document.getElementById('fxCanvas');
+        const fxCtx = fxCanvas.getContext('2d');
 
-        let lastSubmittedWish = "";
+        let w = window.innerWidth;
+        let h = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        /**
-         * ============================================================================
-         * MOTOR DE RENDERIZADO ESTELAR DE ULTRA ALTA DEFINICIÓN (SIN PIXELACIÓN)
-         * Reconstrucción vectorial exacta del póster astronómico
-         * Fecha: 2 de diciembre de 1999
-         * ============================================================================
-         */
-
-        const canvas = document.getElementById('starCanvas');
-        const ctx = canvas.getContext('2d', { alpha: false });
-
-        let width = window.innerWidth;
-        let height = window.innerHeight;
-        let dpr = Math.min(window.devicePixelRatio || 1, 3); // Hasta 3x Retina para máxima nitidez
-
-        // Estados de interacción
-        let exploreMode = false;
-        let posterMode = false;
-        let hoveredStar = null;
-        let animationTime = 0;
-
-        // Efectos dinámicos
+        let stars = [];
         let shootingStars = [];
-        let burstParticles = [];
-        let backgroundStars = [];
-        let fieldStars = [];
+        let fxParticles = [];
+        let skyTime = 0;
 
-        // Coordenadas en pantalla de las estrellas interactivas (se actualizan en cada frame)
-        let renderedInteractiveStars = [];
-
-        // Estrellas clave reales visibles la noche del 2 de diciembre de 1999
-        // Coordenadas normalizadas (nx, ny) dentro del círculo celeste (-1 a +1)
-        const INTERACTIVE_STARS = [
-            {
-                id: 'mireina',
-                name: 'Estrella Mi reina (Cenit)',
-                constellation: 'Corazón del Cielo • 02 Dic 1999',
-                nx: 0.0,
-                ny: -0.02,
-                size: 5.2,
-                isSpecial: true,
-                astroFact: 'El 2 de diciembre de 1999, justo en lo más alto del firmamento, las constelaciones brillaban en su punto más cristalino y mágico de la noche.',
-                romanticMsg: 'De entre millones de astros en el firmamento, esta es la estrella más brillante de todas: tú, Mi reina. Gracias por iluminar mi vida desde el primer instante.'
-            },
-            {
-                id: 'sirius',
-                name: 'Sirio (α Canis Majoris)',
-                constellation: 'Can Mayor',
-                nx: -0.24,
-                ny: 0.34,
-                size: 4.4,
-                isSpecial: false,
-                astroFact: 'Sirio es la estrella más brillante de todo el cielo nocturno, situada a 8.6 años luz y brillando 25 veces más que nuestro Sol.',
-                romanticMsg: 'Como Sirio destaca sobre cualquier otra estrella en la noche, tu alegría y tu forma de ser siempre sobresalen dondequiera que vayas, Mi reina.'
-            },
-            {
-                id: 'betelgeuse',
-                name: 'Betelgeuse (α Orionis)',
-                constellation: 'Orión',
-                nx: -0.14,
-                ny: 0.08,
-                size: 3.9,
-                isSpecial: false,
-                astroFact: 'Supergigante roja en el hombro de Orión, visible en todo su esplendor durante las noches estrelladas de diciembre.',
-                romanticMsg: 'Su luz cálida y dorada recuerda la calidez de tu abrazo y la ternura con la que llenas cada momento.'
-            },
-            {
-                id: 'rigel',
-                name: 'Rigel (β Orionis)',
-                constellation: 'Orión',
-                nx: 0.04,
-                ny: 0.22,
-                size: 3.8,
-                isSpecial: false,
-                astroFact: 'Una estrella supergigante azul-blanca 120,000 veces más luminosa que el Sol, marcando el pie brillante del cazador Orión.',
-                romanticMsg: 'Tu energía y determinación brillan con la fuerza de una estrella gigante capaz de guiar cualquier camino.'
-            },
-            {
-                id: 'aldebaran',
-                name: 'Aldebarán (α Tauri)',
-                constellation: 'Tauro',
-                nx: 0.14,
-                ny: -0.08,
-                size: 3.7,
-                isSpecial: false,
-                astroFact: 'El ojo brillante de la constelación de Tauro, acompañando al cúmulo de las Pléyades en lo alto del cielo del 2 de diciembre de 1999.',
-                romanticMsg: 'En la astronomía antigua se la llamaba "La que sigue", porque siempre acompaña a las estrellas más hermosas, igual que yo quiero acompañarte siempre.'
-            },
-            {
-                id: 'polaris',
-                name: 'Polaris (Estrella Polar)',
-                constellation: 'Osa Menor • Norte',
-                nx: 0.0,
-                ny: -0.76,
-                size: 3.6,
-                isSpecial: false,
-                astroFact: 'Situada casi exactamente sobre el polo norte celeste, ha servido como faro inmutable para los viajeros durante milenios.',
-                romanticMsg: 'Eres mi norte y mi lugar seguro, Mi reina. Pase lo que pase, mirar hacia ti siempre me devuelve la calma.'
-            },
-            {
-                id: 'capella',
-                name: 'Capella (α Aurigae)',
-                constellation: 'Auriga',
-                nx: -0.18,
-                ny: -0.35,
-                size: 3.7,
-                isSpecial: false,
-                astroFact: 'La sexta estrella más brillante del cielo nocturno, reinando en lo alto durante las noches de diciembre.',
-                romanticMsg: 'Su nombre significa "pequeña estrella" en latín, pero su resplandor es inmenso, exactamente como el impacto hermoso que tienes en mi vida.'
-            }
+        // Constelaciones decorativas en los bordes
+        const BG_CONSTELLATIONS = [
+            { pts: [[0.08, 0.14], [0.14, 0.11], [0.19, 0.16], [0.15, 0.22], [0.09, 0.20]], lines: [[0,1],[1,2],[2,3],[3,4],[4,0]] },
+            { pts: [[0.84, 0.12], [0.90, 0.16], [0.95, 0.13], [0.91, 0.23], [0.85, 0.21]], lines: [[0,1],[1,2],[1,3],[3,4]] },
+            { pts: [[0.06, 0.72], [0.12, 0.68], [0.16, 0.75], [0.10, 0.81]], lines: [[0,1],[1,2],[2,3],[3,0]] },
+            { pts: [[0.86, 0.66], [0.92, 0.62], [0.96, 0.70], [0.89, 0.75]], lines: [[0,1],[1,2],[2,3]] }
         ];
 
-        // Constelaciones reales fieles al mapa de referencia (coordenadas normalizadas dentro de la esfera)
-        const CONSTELLATIONS = [
-            // Orión (centro-sur)
-            {
-                name: 'ORION',
-                stars: [
-                    [-0.14, 0.08], [-0.03, 0.06], [-0.07, 0.14], [-0.05, 0.15],
-                    [-0.03, 0.16], [0.04, 0.22], [-0.11, 0.25], [-0.14, 0.08]
-                ],
-                lines: [[0,1],[0,2],[1,4],[2,3],[3,4],[2,6],[4,5],[5,6]]
-            },
-            // Can Mayor (debajo a la izquierda de Orión)
-            {
-                name: 'CANIS MAJOR',
-                stars: [
-                    [-0.24, 0.34], [-0.31, 0.36], [-0.25, 0.45], [-0.21, 0.52],
-                    [-0.30, 0.56], [-0.17, 0.42]
-                ],
-                lines: [[0,1],[0,2],[2,3],[3,4],[0,5],[5,3]]
-            },
-            // Tauro y Pléyades (centro-derecha)
-            {
-                name: 'TAURUS',
-                stars: [
-                    [0.14, -0.08], [0.18, -0.05], [0.21, -0.09], [0.17, -0.13],
-                    [0.02, -0.16], [0.05, -0.22], [0.29, -0.18]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,0],[3,4],[2,5],[2,6]]
-            },
-            // Géminis (izquierda del cenit)
-            {
-                name: 'GEMINI',
-                stars: [
-                    [-0.36, -0.06], [-0.42, -0.12], [-0.33, 0.06], [-0.26, 0.09],
-                    [-0.43, 0.02], [-0.35, 0.14], [-0.25, 0.16]
-                ],
-                lines: [[0,1],[0,2],[2,3],[1,4],[4,5],[5,6]]
-            },
-            // Auriga (arriba izquierda del centro)
-            {
-                name: 'AURIGA',
-                stars: [
-                    [-0.18, -0.35], [-0.06, -0.38], [-0.02, -0.26],
-                    [-0.12, -0.19], [-0.23, -0.25]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,4],[4,0]]
-            },
-            // Perseo (arriba derecha del centro)
-            {
-                name: 'PERSEUS',
-                stars: [
-                    [0.08, -0.44], [0.14, -0.36], [0.21, -0.31], [0.16, -0.24],
-                    [0.04, -0.34], [0.26, -0.40]
-                ],
-                lines: [[0,1],[1,2],[2,3],[1,4],[1,5]]
-            },
-            // Casiopea (W característica hacia el norte)
-            {
-                name: 'CASSIOPEIA',
-                stars: [
-                    [0.09, -0.62], [0.15, -0.56], [0.21, -0.60], [0.26, -0.53], [0.32, -0.58]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,4]]
-            },
-            // Osa Menor (junto al Polo Norte)
-            {
-                name: 'URSA MINOR',
-                stars: [
-                    [0.0, -0.76], [-0.04, -0.69], [-0.09, -0.64], [-0.15, -0.62],
-                    [-0.20, -0.66], [-0.17, -0.71], [-0.11, -0.68]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,2]]
-            },
-            // Osa Mayor (noreste)
-            {
-                name: 'URSA MAJOR',
-                stars: [
-                    [-0.56, -0.48], [-0.49, -0.44], [-0.42, -0.45], [-0.36, -0.41],
-                    [-0.34, -0.33], [-0.25, -0.36], [-0.27, -0.44]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]
-            },
-            // Pegaso y Andrómeda (oeste / derecha)
-            {
-                name: 'PEGASUS',
-                stars: [
-                    [0.44, -0.18], [0.62, -0.15], [0.60, 0.04], [0.42, 0.01],
-                    [0.32, -0.28], [0.24, -0.36]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,0],[0,4],[4,5]]
-            },
-            // Erídano y Ballena (suroeste / abajo derecha)
-            {
-                name: 'ERIDANUS',
-                stars: [
-                    [0.10, 0.25], [0.19, 0.28], [0.24, 0.37], [0.16, 0.45],
-                    [0.25, 0.54], [0.36, 0.52], [0.42, 0.41]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]]
-            },
-            // Leo (este / izquierda)
-            {
-                name: 'LEO',
-                stars: [
-                    [-0.64, -0.05], [-0.69, 0.03], [-0.63, 0.10], [-0.55, 0.08],
-                    [-0.58, 0.21], [-0.72, 0.24]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,2]]
-            },
-            // Cisne / Cefeo (noroeste)
-            {
-                name: 'CEPHEUS',
-                stars: [
-                    [0.24, -0.74], [0.35, -0.72], [0.42, -0.63], [0.30, -0.61], [0.19, -0.67]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,4],[4,0]]
-            },
-            // Acuario / Piscis (oeste inferior)
-            {
-                name: 'AQUARIUS',
-                stars: [
-                    [0.54, 0.16], [0.66, 0.12], [0.71, 0.23], [0.61, 0.31], [0.51, 0.26]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,4],[4,0]]
-            },
-            // Hidra / Popa (sur)
-            {
-                name: 'PUPPIS',
-                stars: [
-                    [-0.12, 0.62], [-0.03, 0.68], [0.08, 0.64], [0.04, 0.75], [-0.09, 0.74]
-                ],
-                lines: [[0,1],[1,2],[2,3],[3,4],[4,0]]
-            }
-        ];
+        function resizeCanvases() {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        // Generar campo estelar determinista de alta densidad (para que no cambie erráticamente)
-        function initStarFields() {
-            // Semilla determinista simple
-            let seed = 19991202;
-            const rand = () => {
-                seed = (seed * 16807) % 2147483647;
-                return (seed - 1) / 2147483646;
-            };
+            [skyCanvas, fxCanvas].forEach(c => {
+                c.width = Math.floor(w * dpr);
+                c.height = Math.floor(h * dpr);
+                c.style.width = w + 'px';
+                c.style.height = h + 'px';
+            });
 
-            // 1,200 estrellas dentro de la esfera celeste para un cielo profundo y nítido
-            fieldStars = [];
-            for (let i = 0; i < 1200; i++) {
-                const angle = rand() * Math.PI * 2;
-                // Distribución uniforme dentro del círculo
-                const r = Math.sqrt(rand()) * 0.965;
-                const nx = Math.cos(angle) * r;
-                const ny = Math.sin(angle) * r;
+            skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
 
-                // Más concentración cerca de la Vía Láctea (diagonal NW a SE)
-                const milkyWayDist = Math.abs(nx * 0.7 + ny * 0.7);
-                const isMilkyWay = milkyWayDist < 0.28 && rand() > 0.35;
-
-                const mag = rand();
-                let radius = 0.45 + mag * 1.1;
-                let alpha = 0.3 + mag * 0.7;
-
-                if (mag > 0.95) {
-                    radius = 1.85 + rand() * 0.75;
-                    alpha = 0.95;
-                } else if (isMilkyWay) {
-                    radius *= 0.85;
-                    alpha *= 0.9;
-                }
-
-                fieldStars.push({
-                    nx,
-                    ny,
-                    radius,
-                    baseAlpha: alpha,
-                    twinkleSpeed: 1.2 + rand() * 3.0,
-                    twinklePhase: rand() * Math.PI * 2,
-                    tint: mag > 0.88 ? '#fae6be' : (mag > 0.75 ? '#dbeafe' : '#ffffff')
-                });
-            }
-
-            // 90 partículas sutiles de polvo estelar fuera del marco
-            backgroundStars = [];
-            for (let i = 0; i < 90; i++) {
-                backgroundStars.push({
-                    x: rand(),
-                    y: rand(),
-                    r: 0.4 + rand() * 0.9,
-                    alpha: 0.08 + rand() * 0.22,
-                    phase: rand() * Math.PI * 2
+        function initSkyStars() {
+            stars = [];
+            const count = Math.min(220, Math.floor((w * h) / 6500));
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 0.5 + Math.random() * 1.5,
+                    alpha: 0.25 + Math.random() * 0.75,
+                    speed: 1.2 + Math.random() * 2.5,
+                    phase: Math.random() * Math.PI * 2,
+                    gold: Math.random() > 0.72
                 });
             }
         }
 
-        // Configurar dimensiones Retina del Canvas
-        function resizeCanvas() {
-            width = window.innerWidth;
-            height = window.innerHeight;
-            dpr = Math.min(window.devicePixelRatio || 1, 3);
+        function drawAstrolabeCompass(ctx, cx, cy, radius, rotation) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+            ctx.strokeStyle = 'rgba(230, 193, 110, 0.14)';
+            ctx.fillStyle = 'rgba(230, 193, 110, 0.18)';
+            ctx.lineWidth = 1;
 
-            canvas.width = Math.floor(width * dpr);
-            canvas.height = Math.floor(height * dpr);
-            canvas.style.width = width + 'px';
-            canvas.style.height = height + 'px';
-
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        /**
-         * Dibuja el póster astronómico completo en un contexto dado (pantalla o exportación 4K)
-         */
-        function renderPosterScene(targetCtx, w, h, time, isExport = false) {
-            // 1. Fondo negro espacial profundo (#030408)
-            targetCtx.fillStyle = '#030408';
-            targetCtx.fillRect(0, 0, w, h);
-
-            // Sutil brillo radial detrás de la esfera celeste
-            const isMobile = w < 640;
-            const topOffset = isExport ? h * 0.04 : (posterMode ? h * 0.035 : (isMobile ? 54 : 58));
-            const bottomOffset = isExport ? h * 0.04 : (posterMode ? h * 0.035 : (isMobile ? 74 : 84));
-            const sideMargin = isExport ? w * 0.05 : Math.max(14, Math.min(w * 0.045, 42));
-
-            const frameX = sideMargin;
-            const frameY = topOffset;
-            const frameW = w - sideMargin * 2;
-            const frameH = h - topOffset - bottomOffset;
-
-            // 2. Marco rectangular blanco fino y nítido estilo póster original
-            targetCtx.save();
-            targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-            targetCtx.lineWidth = isExport ? 3.5 : 1.5;
-            targetCtx.strokeRect(frameX, frameY, frameW, frameH);
-            targetCtx.restore();
-
-            // Calcular centro y radio óptimo de la esfera celeste dentro del marco
-            const textZoneHeight = Math.max(105, frameH * 0.22);
-            const availableSphereH = frameH - textZoneHeight - 24;
-            const availableSphereW = frameW - 32;
-            const outerRadius = Math.max(95, Math.min(availableSphereW * 0.44, availableSphereH * 0.46));
-
-            const cx = frameX + frameW / 2;
-            const cy = frameY + (frameH - textZoneHeight) * 0.52;
-
-            // Resplandor cósmico muy sutil detrás del círculo
-            const glowGrad = targetCtx.createRadialGradient(cx, cy, outerRadius * 0.1, cx, cy, outerRadius * 1.25);
-            glowGrad.addColorStop(0, 'rgba(30, 42, 74, 0.22)');
-            glowGrad.addColorStop(0.7, 'rgba(12, 16, 28, 0.08)');
-            glowGrad.addColorStop(1, 'rgba(3, 4, 8, 0)');
-            targetCtx.fillStyle = glowGrad;
-            targetCtx.beginPath();
-            targetCtx.arc(cx, cy, outerRadius * 1.25, 0, Math.PI * 2);
-            targetCtx.fill();
-
-            // 3. Doble anillo exterior graduado (0° a 350°) idéntico a la imagen original
-            const ringOuter = outerRadius;
-            const ringMid = outerRadius * 0.945;
-            const skyRadius = outerRadius * 0.925;
-
-            targetCtx.save();
-            targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-            targetCtx.lineWidth = Math.max(1.4, outerRadius * 0.009);
-            targetCtx.beginPath();
-            targetCtx.arc(cx, cy, ringOuter, 0, Math.PI * 2);
-            targetCtx.stroke();
-
-            targetCtx.lineWidth = Math.max(0.8, outerRadius * 0.004);
-            targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-            targetCtx.beginPath();
-            targetCtx.arc(cx, cy, ringMid, 0, Math.PI * 2);
-            targetCtx.stroke();
-
-            targetCtx.beginPath();
-            targetCtx.arc(cx, cy, skyRadius, 0, Math.PI * 2);
-            targetCtx.stroke();
-
-            // Marcas de grados cada 1° y 10° alrededor del anillo
-            for (let deg = 0; deg < 360; deg += 2) {
-                // En el mapa original: 0° está arriba (NORTH), 90° a la izquierda (EAST), 180° abajo (SOUTH), 270° a la derecha (WEST)
-                const rad = (-90 - deg) * (Math.PI / 180);
-                const isMajor = deg % 10 === 0;
-                const isMid = deg % 5 === 0;
-
-                const r1 = skyRadius;
-                const r2 = isMajor ? ringMid : (isMid ? skyRadius + (ringMid - skyRadius) * 0.72 : skyRadius + (ringMid - skyRadius) * 0.45);
-
-                targetCtx.beginPath();
-                targetCtx.moveTo(cx + Math.cos(rad) * r1, cy + Math.sin(rad) * r1);
-                targetCtx.lineTo(cx + Math.cos(rad) * r2, cy + Math.sin(rad) * r2);
-                targetCtx.strokeStyle = isMajor ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.45)';
-                targetCtx.lineWidth = isMajor ? Math.max(0.9, outerRadius * 0.004) : Math.max(0.5, outerRadius * 0.002);
-                targetCtx.stroke();
-
-                // Números de grados (0, 10, 20 ... 350)
-                if (isMajor && outerRadius > 125) {
-                    const textR = (ringMid + ringOuter) * 0.5;
-                    const tx = cx + Math.cos(rad) * textR;
-                    const ty = cy + Math.sin(rad) * textR;
-
-                    targetCtx.save();
-                    targetCtx.translate(tx, ty);
-                    targetCtx.rotate(rad + Math.PI / 2);
-                    const degFontSize = Math.max(6, outerRadius * 0.025);
-                    targetCtx.font = `500 ${degFontSize}px "Plus Jakarta Sans", sans-serif`;
-                    targetCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-                    targetCtx.textAlign = 'center';
-                    targetCtx.textBaseline = 'middle';
-                    targetCtx.fillText(deg.toString(), 0, 0);
-                    targetCtx.restore();
-                }
-            }
-
-            // 4. Puntos cardinales exactos fuera del anillo (NORTH arriba, EAST izquierda, SOUTH abajo, WEST derecha)
-            const cardinals = [
-                { deg: 0, label: 'NORTH', major: true },
-                { deg: 22.5, label: 'NNE', major: false },
-                { deg: 45, label: 'NE', major: true },
-                { deg: 67.5, label: 'ENE', major: false },
-                { deg: 90, label: 'EAST', major: true },
-                { deg: 112.5, label: 'ESE', major: false },
-                { deg: 135, label: 'SE', major: true },
-                { deg: 157.5, label: 'SSE', major: false },
-                { deg: 180, label: 'SOUTH', major: true },
-                { deg: 202.5, label: 'SSW', major: false },
-                { deg: 225, label: 'SW', major: true },
-                { deg: 247.5, label: 'WSW', major: false },
-                { deg: 270, label: 'WEST', major: true },
-                { deg: 292.5, label: 'WNW', major: false },
-                { deg: 315, label: 'NW', major: true },
-                { deg: 337.5, label: 'NNW', major: false }
-            ];
-
-            const labelRadius = ringOuter + Math.max(10, outerRadius * 0.042);
-            cardinals.forEach(c => {
-                const rad = (-90 - c.deg) * (Math.PI / 180);
-                const lx = cx + Math.cos(rad) * labelRadius;
-                const ly = cy + Math.sin(rad) * labelRadius;
-
-                targetCtx.save();
-                targetCtx.translate(lx, ly);
-                targetCtx.rotate(rad + Math.PI / 2);
-                const fontSize = c.major
-                    ? Math.max(7.5, outerRadius * 0.031)
-                    : Math.max(6.2, outerRadius * 0.025);
-                targetCtx.font = `600 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
-                targetCtx.fillStyle = c.major ? '#ffffff' : 'rgba(255,255,255,0.82)';
-                targetCtx.textAlign = 'center';
-                targetCtx.textBaseline = 'middle';
-                targetCtx.fillText(c.label, 0, 0);
-                targetCtx.restore();
+            // Anillos concéntricos
+            [1, 0.92, 0.76, 0.52].forEach((f, idx) => {
+                ctx.beginPath();
+                if (idx === 2) ctx.setLineDash([4, 4]);
+                else ctx.setLineDash([]);
+                ctx.arc(0, 0, radius * f, 0, Math.PI * 2);
+                ctx.stroke();
             });
-            targetCtx.restore();
+            ctx.setLineDash([]);
 
-            // 5. Interior de la esfera celeste (recorte circular)
-            targetCtx.save();
-            targetCtx.beginPath();
-            targetCtx.arc(cx, cy, skyRadius - 1, 0, Math.PI * 2);
-            targetCtx.clip();
-
-            // Fondo interior ligeramente azulado-negro profundo
-            const innerSkyGrad = targetCtx.createRadialGradient(cx, cy, 0, cx, cy, skyRadius);
-            innerSkyGrad.addColorStop(0, '#070a12');
-            innerSkyGrad.addColorStop(1, '#030408');
-            targetCtx.fillStyle = innerSkyGrad;
-            targetCtx.fillRect(cx - skyRadius, cy - skyRadius, skyRadius * 2, skyRadius * 2);
-
-            // 6. Retícula de coordenadas astronómicas (ecuatorial y horizontal) como en la imagen
-            const poleX = cx;
-            const poleY = cy - skyRadius * 0.76; // Polo Norte Celeste
-
-            targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-            targetCtx.lineWidth = Math.max(0.5, outerRadius * 0.0022);
-
-            // Círculos de declinación alrededor del Polo Norte Celeste
-            const declRadii = [0.16, 0.36, 0.58, 0.82, 1.08, 1.35];
-            declRadii.forEach((factor, idx) => {
-                targetCtx.save();
-                if (idx === 0) {
-                    // Círculo circumpolar punteado cerca de NORTH fiel a la imagen de referencia
-                    targetCtx.setLineDash([Math.max(2, outerRadius * 0.012), Math.max(2, outerRadius * 0.012)]);
-                    targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
-                }
-                targetCtx.beginPath();
-                targetCtx.arc(poleX, poleY, skyRadius * factor, 0, Math.PI * 2);
-                targetCtx.stroke();
-                targetCtx.restore();
-            });
-
-            // Líneas de ascensión recta que irradian desde el Polo Norte Celeste
-            for (let i = 0; i < 24; i++) {
-                const a = (i / 24) * Math.PI * 2;
-                targetCtx.beginPath();
-                targetCtx.moveTo(poleX, poleY);
-                targetCtx.lineTo(
-                    poleX + Math.cos(a) * skyRadius * 2.1,
-                    poleY + Math.sin(a) * skyRadius * 2.1
-                );
-                targetCtx.stroke();
+            // Marcas de grados
+            for (let a = 0; a < 360; a += 10) {
+                const rad = (a * Math.PI) / 180;
+                const r1 = radius * 0.92;
+                const r2 = a % 30 === 0 ? radius : radius * 0.96;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(rad) * r1, Math.sin(rad) * r1);
+                ctx.lineTo(Math.cos(rad) * r2, Math.sin(rad) * r2);
+                ctx.stroke();
             }
 
-            // 7. Estrellas de fondo del cielo (con suave centelleo en vivo)
-            const scaleFactor = skyRadius / 260;
-            for (let i = 0; i < fieldStars.length; i++) {
-                const st = fieldStars[i];
-                const sx = cx + st.nx * skyRadius;
-                const sy = cy + st.ny * skyRadius;
-
-                const twinkle = isExport
-                    ? 1
-                    : 0.72 + 0.28 * Math.sin(time * st.twinkleSpeed + st.twinklePhase);
-
-                targetCtx.globalAlpha = Math.min(1, st.baseAlpha * twinkle);
-                targetCtx.fillStyle = st.tint;
-                targetCtx.beginPath();
-                targetCtx.arc(sx, sy, st.radius * Math.max(0.65, scaleFactor), 0, Math.PI * 2);
-                targetCtx.fill();
-            }
-            targetCtx.globalAlpha = 1;
-
-            // 8. Líneas y nodos de las constelaciones reales
-            CONSTELLATIONS.forEach(constel => {
-                // Líneas blancas nítidas
-                targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-                targetCtx.lineWidth = Math.max(0.75, outerRadius * 0.0032);
-
-                constel.lines.forEach(([i1, i2]) => {
-                    const p1 = constel.stars[i1];
-                    const p2 = constel.stars[i2];
-                    targetCtx.beginPath();
-                    targetCtx.moveTo(cx + p1[0] * skyRadius, cy + p1[1] * skyRadius);
-                    targetCtx.lineTo(cx + p2[0] * skyRadius, cy + p2[1] * skyRadius);
-                    targetCtx.stroke();
-                });
-
-                // Estrellas principales de la constelación
-                constel.stars.forEach(([nx, ny]) => {
-                    const sx = cx + nx * skyRadius;
-                    const sy = cy + ny * skyRadius;
-
-                    // Halo suave
-                    targetCtx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-                    targetCtx.beginPath();
-                    targetCtx.arc(sx, sy, 3.2 * Math.max(0.7, scaleFactor), 0, Math.PI * 2);
-                    targetCtx.fill();
-
-                    // Núcleo brillante
-                    targetCtx.fillStyle = '#ffffff';
-                    targetCtx.beginPath();
-                    targetCtx.arc(sx, sy, 1.65 * Math.max(0.7, scaleFactor), 0, Math.PI * 2);
-                    targetCtx.fill();
-                });
-            });
-
-            // 9. Estrellas Interactivas Destacadas (incluye "Dayana" en el cenit)
-            // 9. Estrellas Interactivas Destacadas (incluye "Mi reina" en el cenit)
-            if (!isExport) {
-                renderedInteractiveStars = [];
-            }
-
-            INTERACTIVE_STARS.forEach((star, idx) => {
-                const sx = cx + star.nx * skyRadius;
-                const sy = cy + star.ny * skyRadius;
-
-                if (!isExport) {
-                    renderedInteractiveStars.push({
-                        ...star,
-                        screenX: sx,
-                        screenY: sy,
-                        hitRadius: Math.max(22, skyRadius * 0.09)
-                    });
-                }
-
-                const isHovered = !isExport && hoveredStar && hoveredStar.id === star.id;
-                const pulse = isExport ? 1 : (0.85 + 0.25 * Math.sin(time * 3 + idx));
-
-                // Si el modo Explorar está activo o es la estrella central de Mi reina
-                if (exploreMode || star.isSpecial || isHovered) {
-                    const ringR = (exploreMode ? 13 : 9) * pulse * Math.max(0.8, scaleFactor);
-                    targetCtx.strokeStyle = star.isSpecial
-                        ? 'rgba(243, 208, 138, 0.75)'
-                        : 'rgba(250, 230, 190, 0.65)';
-                    targetCtx.lineWidth = isHovered ? 2 : 1.2;
-                    targetCtx.beginPath();
-                    targetCtx.arc(sx, sy, ringR, 0, Math.PI * 2);
-                    targetCtx.stroke();
-                }
-
-                // Destello en cruz (4 puntas) para estrellas principales
-                const glowR = (star.isSpecial ? 14 : 9) * Math.max(0.75, scaleFactor);
-                const grad = targetCtx.createRadialGradient(sx, sy, 0, sx, sy, glowR);
-                if (star.isSpecial) {
-                    grad.addColorStop(0, 'rgba(255, 250, 230, 1)');
-                    grad.addColorStop(0.35, 'rgba(243, 208, 138, 0.75)');
-                    grad.addColorStop(1, 'rgba(243, 208, 138, 0)');
-                } else {
-                    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-                    grad.addColorStop(0.4, 'rgba(220, 235, 255, 0.5)');
-                    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-                }
-                targetCtx.fillStyle = grad;
-                targetCtx.beginPath();
-                targetCtx.arc(sx, sy, glowR, 0, Math.PI * 2);
-                targetCtx.fill();
-
-                // Destello de cruz astronómica
-                targetCtx.strokeStyle = star.isSpecial ? 'rgba(243, 208, 138, 0.85)' : 'rgba(255, 255, 255, 0.7)';
-                targetCtx.lineWidth = Math.max(0.8, scaleFactor * 0.9);
-                const spike = (star.isSpecial ? 8.5 : 5.5) * Math.max(0.75, scaleFactor);
-                targetCtx.beginPath();
-                targetCtx.moveTo(sx - spike, sy);
-                targetCtx.lineTo(sx + spike, sy);
-                targetCtx.moveTo(sx, sy - spike);
-                targetCtx.lineTo(sx, sy + spike);
-                targetCtx.stroke();
-
-                // Etiqueta flotante si está en Modo Explorar o Hover
-                if (!isExport && (exploreMode || isHovered)) {
-                    const labelText = star.isSpecial ? '★ Mi reina' : star.name.split(' ')[0];
-                    const fontSize = Math.max(10, skyRadius * 0.042);
-                    targetCtx.font = `600 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
-                    const textW = targetCtx.measureText(labelText).width;
-
-                    const badgeX = sx - textW / 2 - 7;
-                    const badgeY = sy - (star.isSpecial ? 24 : 20);
-                    targetCtx.fillStyle = 'rgba(3, 4, 8, 0.88)';
-                    targetCtx.strokeStyle = star.isSpecial ? '#f3d08a' : 'rgba(255,255,255,0.4)';
-                    targetCtx.lineWidth = 1;
-
-                    roundRect(targetCtx, badgeX, badgeY, textW + 14, fontSize + 7, 8);
-                    targetCtx.fill();
-                    targetCtx.stroke();
-
-                    targetCtx.fillStyle = star.isSpecial ? '#fae6be' : '#ffffff';
-                    targetCtx.textAlign = 'center';
-                    targetCtx.textBaseline = 'middle';
-                    targetCtx.fillText(labelText, sx, badgeY + (fontSize + 7) / 2);
-                }
-            });
-
-            // 10. Estrellas fugaces dentro y cruzando el cielo (solo animación en vivo)
-            if (!isExport) {
-                drawShootingStars(targetCtx);
-            }
-
-            targetCtx.restore(); // Fin del recorte circular
-
-            // 11. Tipografía limpia debajo de la esfera celeste (sin ubicación específica)
-            const textBaseY = cy + outerRadius + Math.max(34, frameH * 0.068);
-            const titleSize = Math.max(13, Math.min(frameW * 0.036, frameH * 0.026, isExport ? 44 : 22));
-            const subSize = Math.max(11, Math.min(frameW * 0.026, frameH * 0.019, isExport ? 32 : 15));
-
-            targetCtx.textAlign = 'center';
-            targetCtx.textBaseline = 'middle';
-
-            // Título principal
-            targetCtx.font = `700 ${titleSize}px "Plus Jakarta Sans", sans-serif`;
-            targetCtx.fillStyle = '#ffffff';
-            targetCtx.fillText('El nacimiento de la estrella más brillante', cx, textBaseY);
-
-            // Línea decorativa sutil en dorado champán
-            const lineY = textBaseY + titleSize * 1.2;
-            targetCtx.strokeStyle = 'rgba(243, 208, 138, 0.45)';
-            targetCtx.lineWidth = isExport ? 2 : 1;
-            targetCtx.beginPath();
-            targetCtx.moveTo(cx - titleSize * 1.4, lineY);
-            targetCtx.lineTo(cx + titleSize * 1.4, lineY);
-            targetCtx.stroke();
-
-            // Subtítulo general en 2 líneas exactas
-            const subStartY = lineY + subSize * 1.55;
-            const lineSpacing = subSize * 1.55;
-            targetCtx.font = `400 ${subSize}px "Plus Jakarta Sans", sans-serif`;
-            targetCtx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-
-            targetCtx.fillText('El cielo estrellado', cx, subStartY);
-            targetCtx.fillStyle = '#fae6be';
-            targetCtx.fillText('2 de diciembre de 1999', cx, subStartY + lineSpacing);
-
-            // 12. Partículas de explosión de deseos (encima de todo)
-            if (!isExport) {
-                drawBurstParticles(targetCtx);
-            }
-        }
-
-        // Utilidad para rectángulo redondeado en Canvas
-        function roundRect(ctx, x, y, w, h, r) {
+            // Estrella de 8 puntas interior
             ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.arcTo(x + w, y, x + w, y + h, r);
-            ctx.arcTo(x + w, y + h, x, y + h, r);
-            ctx.arcTo(x, y + h, x, y, r);
-            ctx.arcTo(x, y, x + w, y, r);
+            for (let i = 0; i < 16; i++) {
+                const rad = (i * Math.PI) / 8;
+                const r = i % 2 === 0 ? radius * 0.74 : radius * 0.18;
+                const px = Math.cos(rad) * r;
+                const py = Math.sin(rad) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
             ctx.closePath();
+            ctx.stroke();
+
+            ctx.restore();
         }
 
-        /**
-         * ============================================================================
-         * EFECTOS DE ESTRELLAS FUGACES Y PARTÍCULAS DE DESEOS
-         * ============================================================================
-         */
-        function spawnShootingStar(customX = null, customY = null) {
-            const startX = customX !== null ? customX : (width * 0.15 + Math.random() * width * 0.7);
-            const startY = customY !== null ? customY : (height * 0.1 + Math.random() * height * 0.45);
-            const angle = Math.PI * 0.18 + Math.random() * 0.35; // Diagonal elegante
-            const speed = 7 + Math.random() * 6;
-
+        function spawnShootingStar() {
+            const sx = w * (0.1 + Math.random() * 0.8);
+            const sy = h * (0.05 + Math.random() * 0.35);
+            const angle = Math.PI * 0.2 + Math.random() * 0.25;
+            const speed = 7 + Math.random() * 5;
             shootingStars.push({
-                x: startX,
-                y: startY,
+                x: sx,
+                y: sy,
                 vx: Math.cos(angle) * speed,
                 vy: Math.sin(angle) * speed,
-                length: 65 + Math.random() * 65,
+                len: 70 + Math.random() * 60,
                 life: 1.0,
-                decay: 0.014 + Math.random() * 0.01
+                decay: 0.016
             });
         }
 
-        function drawShootingStars(targetCtx) {
-            for (let i = shootingStars.length - 1; i >= 0; i--) {
-                const s = shootingStars[i];
-                s.x += s.vx;
-                s.y += s.vy;
-                s.life -= s.decay;
+        function renderSky(dt) {
+            skyTime += dt;
+            skyCtx.clearRect(0, 0, w, h);
 
-                if (s.life <= 0) {
+            // Brillo sutil de Vía Láctea diagonal
+            const mwGrad = skyCtx.createLinearGradient(0, h, w, 0);
+            mwGrad.addColorStop(0, 'rgba(230, 193, 110, 0.04)');
+            mwGrad.addColorStop(0.5, 'rgba(42, 66, 122, 0.09)');
+            mwGrad.addColorStop(1, 'rgba(230, 193, 110, 0.03)');
+            skyCtx.fillStyle = mwGrad;
+            skyCtx.fillRect(0, 0, w, h);
+
+            // Astrolabios rotando suavemente en esquinas opuestas
+            const astroR = Math.min(w, h) * 0.26;
+            drawAstrolabeCompass(skyCtx, w * 0.94, h * 0.92, astroR, skyTime * 0.04);
+            drawAstrolabeCompass(skyCtx, w * 0.06, h * 0.08, astroR * 0.72, -skyTime * 0.03);
+
+            // Constelaciones decorativas
+            BG_CONSTELLATIONS.forEach(c => {
+                skyCtx.strokeStyle = 'rgba(230, 193, 110, 0.22)';
+                skyCtx.lineWidth = 0.9;
+                c.lines.forEach(([i1, i2]) => {
+                    skyCtx.beginPath();
+                    skyCtx.moveTo(c.pts[i1][0] * w, c.pts[i1][1] * h);
+                    skyCtx.lineTo(c.pts[i2][0] * w, c.pts[i2][1] * h);
+                    skyCtx.stroke();
+                });
+
+                c.pts.forEach(([nx, ny]) => {
+                    const px = nx * w;
+                    const py = ny * h;
+                    skyCtx.fillStyle = '#fae8be';
+                    skyCtx.beginPath();
+                    skyCtx.arc(px, py, 2, 0, Math.PI * 2);
+                    skyCtx.fill();
+                });
+            });
+
+            // Estrellas titilantes
+            stars.forEach(s => {
+                const twinkle = 0.65 + 0.35 * Math.sin(skyTime * s.speed + s.phase);
+                skyCtx.globalAlpha = s.alpha * twinkle;
+                skyCtx.fillStyle = s.gold ? '#f6dca0' : '#ffffff';
+                skyCtx.beginPath();
+                skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                skyCtx.fill();
+            });
+            skyCtx.globalAlpha = 1;
+
+            // Estrellas fugaces
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const st = shootingStars[i];
+                st.x += st.vx;
+                st.y += st.vy;
+                st.life -= st.decay;
+                if (st.life <= 0) {
                     shootingStars.splice(i, 1);
                     continue;
                 }
+                const mag = Math.hypot(st.vx, st.vy);
+                const tx = st.x - (st.vx / mag) * st.len;
+                const ty = st.y - (st.vy / mag) * st.len;
 
-                const tailX = s.x - (s.vx / Math.hypot(s.vx, s.vy)) * s.length;
-                const tailY = s.y - (s.vy / Math.hypot(s.vx, s.vy)) * s.length;
-
-                const grad = targetCtx.createLinearGradient(s.x, s.y, tailX, tailY);
-                grad.addColorStop(0, `rgba(255, 252, 240, ${s.life})`);
-                grad.addColorStop(0.3, `rgba(243, 208, 138, ${s.life * 0.75})`);
-                grad.addColorStop(1, 'rgba(243, 208, 138, 0)');
-
-                targetCtx.strokeStyle = grad;
-                targetCtx.lineWidth = 2.4;
-                targetCtx.lineCap = 'round';
-                targetCtx.beginPath();
-                targetCtx.moveTo(s.x, s.y);
-                targetCtx.lineTo(tailX, tailY);
-                targetCtx.stroke();
-
-                // Cabeza luminosa
-                targetCtx.fillStyle = `rgba(255, 255, 255, ${s.life})`;
-                targetCtx.beginPath();
-                targetCtx.arc(s.x, s.y, 2.2, 0, Math.PI * 2);
-                targetCtx.fill();
+                const grad = skyCtx.createLinearGradient(st.x, st.y, tx, ty);
+                grad.addColorStop(0, `rgba(255, 250, 230, ${st.life})`);
+                grad.addColorStop(1, 'rgba(230, 193, 110, 0)');
+                skyCtx.strokeStyle = grad;
+                skyCtx.lineWidth = 2;
+                skyCtx.beginPath();
+                skyCtx.moveTo(st.x, st.y);
+                skyCtx.lineTo(tx, ty);
+                skyCtx.stroke();
             }
         }
 
-        function spawnStarburst(x, y, count = 45) {
+        /**
+         * ============================================================================
+         * 2. PARTÍCULAS DE CHISPAS DORADAS Y CORAZONES FLOTANTES
+         * ============================================================================
+         */
+        function spawnGoldenSparkles(cx, cy, count = 55) {
             for (let i = 0; i < count; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 1.2 + Math.random() * 4.8;
-                burstParticles.push({
-                    x,
-                    y,
+                const speed = 1.5 + Math.random() * 5.5;
+                fxParticles.push({
+                    type: 'star',
+                    x: cx,
+                    y: cy,
                     vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 0.6,
-                    size: 1.4 + Math.random() * 2.5,
+                    vy: Math.sin(angle) * speed - 1.2,
+                    size: 2 + Math.random() * 3.5,
                     life: 1.0,
-                    decay: 0.012 + Math.random() * 0.015,
-                    color: Math.random() > 0.35 ? '#f3d08a' : '#ffffff'
+                    decay: 0.013 + Math.random() * 0.012,
+                    color: Math.random() > 0.3 ? '#f4d37e' : '#ffffff'
                 });
             }
         }
 
-        function drawBurstParticles(targetCtx) {
-            for (let i = burstParticles.length - 1; i >= 0; i--) {
-                const p = burstParticles[i];
-                p.x += p.vx;
+        function spawnCelebrationHeartsAndStars() {
+            for (let i = 0; i < 38; i++) {
+                const isHeart = i % 2 === 0;
+                fxParticles.push({
+                    type: isHeart ? 'heart' : 'star',
+                    x: w * (0.1 + Math.random() * 0.8),
+                    y: h * (0.55 + Math.random() * 0.35),
+                    vx: (Math.random() - 0.5) * 2.4,
+                    vy: -(2.2 + Math.random() * 3.5),
+                    size: isHeart ? (12 + Math.random() * 10) : (3 + Math.random() * 3),
+                    life: 1.0,
+                    decay: 0.008 + Math.random() * 0.006,
+                    color: isHeart ? '#d64550' : '#f4d37e',
+                    wobble: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function drawHeartShape(ctx, x, y, size) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.3, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.3, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderFxParticles() {
+            fxCtx.clearRect(0, 0, w, h);
+            for (let i = fxParticles.length - 1; i >= 0; i--) {
+                const p = fxParticles[i];
+                p.x += p.vx + (p.type === 'heart' ? Math.sin(skyTime * 4 + p.wobble) * 0.6 : 0);
                 p.y += p.vy;
-                p.vx *= 0.98;
-                p.vy *= 0.98;
+                if (p.type === 'star') {
+                    p.vx *= 0.97;
+                    p.vy *= 0.97;
+                }
                 p.life -= p.decay;
 
                 if (p.life <= 0) {
-                    burstParticles.splice(i, 1);
+                    fxParticles.splice(i, 1);
                     continue;
                 }
 
-                targetCtx.globalAlpha = p.life;
-                targetCtx.fillStyle = p.color;
-                targetCtx.beginPath();
-                targetCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                targetCtx.fill();
+                fxCtx.globalAlpha = Math.max(0, p.life);
+                fxCtx.fillStyle = p.color;
+
+                if (p.type === 'heart') {
+                    drawHeartShape(fxCtx, p.x, p.y, p.size);
+                } else {
+                    fxCtx.beginPath();
+                    fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    fxCtx.fill();
+                }
             }
-            targetCtx.globalAlpha = 1;
+            fxCtx.globalAlpha = 1;
         }
 
         // Bucle principal de animación
-        let lastFrameTime = 0;
-        let autoMeteorTimer = 0;
+        let lastTs = 0;
+        let meteorClock = 0;
+        function mainLoop(ts) {
+            const dt = (ts - lastTs) / 1000 || 0.016;
+            lastTs = ts;
 
-        function animate(timestamp) {
-            const dt = (timestamp - lastFrameTime) / 1000 || 0.016;
-            lastFrameTime = timestamp;
-            animationTime += dt;
-
-            // Estrella fugaz ambiental ocasional cada ~6 segundos
-            autoMeteorTimer += dt;
-            if (autoMeteorTimer > 6.5) {
-                autoMeteorTimer = 0;
+            meteorClock += dt;
+            if (meteorClock > 5.5) {
+                meteorClock = 0;
                 spawnShootingStar();
             }
 
-            renderPosterScene(ctx, width, height, animationTime, false);
-            requestAnimationFrame(animate);
+            renderSky(dt);
+            renderFxParticles();
+            requestAnimationFrame(mainLoop);
         }
 
         /**
          * ============================================================================
-         * INTERACCIONES DE USUARIO (TOQUES, CLICS Y BOTONES)
+         * 3. SECUENCIA MULTI-ETAPA DE APERTURA DEL SOBRE EN 3D
          * ============================================================================
          */
+        let isEnvelopeOpening = false;
 
-        function getStarAtPosition(clientX, clientY) {
-            let closest = null;
-            let minDist = Infinity;
-
-            for (const st of renderedInteractiveStars) {
-                const dist = Math.hypot(clientX - st.screenX, clientY - st.screenY);
-                if (dist <= st.hitRadius && dist < minDist) {
-                    minDist = dist;
-                    closest = st;
-                }
-            }
-            return closest;
-        }
-
-        // Hover en escritorio
-        canvas.addEventListener('mousemove', (e) => {
-            const found = getStarAtPosition(e.clientX, e.clientY);
-            hoveredStar = found;
-            canvas.style.cursor = found ? 'pointer' : 'crosshair';
-        });
-
-        // Clic o toque en el mapa estelar
-        canvas.addEventListener('click', (e) => {
-            // Si estamos en modo póster limpio, un toque muestra brevemente los botones
-            if (posterMode) {
-                const exitBar = document.getElementById('posterExitBar');
-                exitBar.classList.remove('opacity-0');
-                return;
-            }
-
-            const clickedStar = getStarAtPosition(e.clientX, e.clientY);
-            if (clickedStar) {
-                openStarDetail(clickedStar);
-                spawnStarburst(clickedStar.screenX, clickedStar.screenY, 26);
-                playChimeNote(523.25); // Do5 suave
-            } else {
-                // Crear un pequeño destello de polvo estelar donde toque la pantalla
-                spawnStarburst(e.clientX, e.clientY, 14);
-            }
-        });
-
-        function openStarDetail(star) {
-            document.getElementById('starConstellation').textContent = star.constellation;
-            document.getElementById('starName').textContent = star.name;
-            document.getElementById('starAstroFact').textContent = star.astroFact;
-            document.getElementById('starRomanticMsg').textContent = `"${star.romanticMsg}"`;
-            openModal('modalStarInfo');
-        }
-
-        // Botón 1: Pedir un Deseo
-        function triggerWishExperience() {
-            // Lluvia inmediata de 6 estrellas fugaces cruzando el cielo
-            for (let i = 0; i < 6; i++) {
-                setTimeout(() => spawnShootingStar(), i * 240);
-            }
-            playMagicalArpeggio();
-
-            // Restaurar vista del formulario para poder escribir un nuevo deseo
-            document.getElementById('wishFormContainer').classList.remove('hidden');
-            document.getElementById('wishFeedback').classList.add('hidden');
-            const btnSend = document.getElementById('btnSendWish');
-            btnSend.disabled = false;
-            document.getElementById('btnSendWishText').textContent = 'Lanzar Deseo al Universo';
-
-            openModal('modalWish');
-        }
-
-        async function launchWishToUniverse() {
-            const input = document.getElementById('wishInput');
-            const wishText = input.value.trim();
-
-            if (!wishText) {
-                showToast('✨ Escribe tu deseo antes de lanzarlo a las estrellas');
-                input.focus();
-                return;
-            }
-
-            const btnSend = document.getElementById('btnSendWish');
-            const btnText = document.getElementById('btnSendWishText');
-            btnSend.disabled = true;
-            btnText.textContent = 'Enviando deseo a las estrellas...';
-
-            lastSubmittedWish = wishText;
-            const timestampStr = new Date().toLocaleString('es-CO', {
-                dateStyle: 'full',
-                timeStyle: 'short'
-            });
-
-            // Preparar enlace mailto de respaldo prellenado
-            const mailSubject = encodeURIComponent('✨ Deseo de cumpleaños de Mi reina - 2 de diciembre');
-            const mailBody = encodeURIComponent(
-                `✨ Nuevo deseo de cumpleaños de Mi reina ✨\n\n` +
-                `"${wishText}"\n\n` +
-                `Fecha y hora: ${timestampStr}\n` +
-                `Enviado desde su Mapa Estelar del 2 de diciembre de 1999.`
-            );
-            document.getElementById('wishMailtoBackup').href = `mailto:${DESTINATION_EMAIL}?subject=${mailSubject}&body=${mailBody}`;
-            document.getElementById('wishSavedPreview').textContent = `"${wishText}"`;
-
-            let emailSentOk = false;
-
-            // 1. Envío directo al correo mediante FormSubmit AJAX
+        function playRomanticChime() {
             try {
-                const response = await fetch(`https://formsubmit.co/ajax/${DESTINATION_EMAIL}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        _subject: '✨ Deseo de cumpleaños de Mi reina - 2 de diciembre',
-                        _template: 'box',
-                        _captcha: 'false',
-                        De: 'Mi reina 👑✨',
-                        Fecha_Especial: '2 de diciembre (Cumpleaños)',
-                        Deseo_de_Cumpleanos: wishText,
-                        Momento_del_Envio: timestampStr
-                    })
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // Acorde mágico Cmaj9
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const start = ctx.currentTime + idx * 0.085;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.045, start + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.5);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 1.55);
                 });
-                if (response.ok) {
-                    emailSentOk = true;
-                }
-            } catch (err) {
-                console.warn('Aviso al enviar por FormSubmit:', err);
-            }
-
-            // 2. Envío opcional a Google Drive / Google Sheets si se configuró el Webhook de Apps Script
-            if (GOOGLE_DRIVE_WEBHOOK_URL && GOOGLE_DRIVE_WEBHOOK_URL.trim() !== '') {
-                try {
-                    await fetch(GOOGLE_DRIVE_WEBHOOK_URL, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            autor: 'Mi reina',
-                            deseo: wishText,
-                            fecha: timestampStr
-                        })
-                    });
-                } catch (driveErr) {
-                    console.warn('Aviso al sincronizar con Google Drive:', driveErr);
-                }
-            }
-
-            // Efectos visuales y sonoros mágicos
-            playMagicalArpeggio();
-            for (let i = 0; i < 12; i++) {
-                setTimeout(() => spawnShootingStar(), i * 150);
-            }
-            spawnStarburst(width / 2, height * 0.42, 95);
-
-            // Mostrar pantalla de confirmación con los botones de respaldo
-            document.getElementById('wishFormContainer').classList.add('hidden');
-            document.getElementById('wishFeedback').classList.remove('hidden');
-
-            const statusEl = document.getElementById('wishStatusMsg');
-            if (emailSentOk) {
-                statusEl.textContent = '✨ ¡Tu deseo ha sido lanzado al universo y enviado directo al correo! Que el cosmos conspire para hacerlo realidad.';
-            } else {
-                statusEl.textContent = '✨ ¡Tu deseo brilla ya en las estrellas! Puedes usar también los botones de abajo para enviarlo directo por tu app de correo o copiarlo.';
-            }
-
-            input.value = '';
-            showToast('🌠 ¡Deseo lanzado al cielo de Mi reina!');
-        }
-
-        // Respaldo para copiar el deseo al portapapeles de forma segura en cualquier dispositivo
-        function copyWishText() {
-            if (!lastSubmittedWish) return;
-            const textToCopy = `✨ Deseo de cumpleaños de Mi reina (2 de diciembre):\n"${lastSubmittedWish}"`;
-
-            const tempArea = document.createElement('textarea');
-            tempArea.value = textToCopy;
-            tempArea.style.position = 'fixed';
-            tempArea.style.opacity = '0';
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            try {
-                document.execCommand('copy');
-                showToast('📋 ¡Deseo copiado al portapapeles!');
             } catch (e) {
-                showToast('⚠️ No se pudo copiar automáticamente');
-            }
-            document.body.removeChild(tempArea);
-        }
-
-        // Botón 2: Explorar Estrellas
-        function toggleExploreMode() {
-            exploreMode = !exploreMode;
-            const btn = document.getElementById('btnExplore');
-            const hint = document.getElementById('exploreHint');
-
-            if (exploreMode) {
-                btn.classList.add('active');
-                hint.classList.remove('hidden');
-                showToast('🔭 Toca cualquier estrella iluminada para descubrir su mensaje');
-            } else {
-                btn.classList.remove('active');
-                hint.classList.add('hidden');
+                // Silenciar si el navegador bloquea el audio inicial
             }
         }
 
-        // Botón 5: Modo Póster HD Limpio y Descarga 4K
-        function togglePosterMode(enable) {
-            posterMode = enable;
-            const topBar = document.getElementById('topBar');
-            const bottomDock = document.getElementById('bottomDock');
-            const exitBar = document.getElementById('posterExitBar');
-            const hint = document.getElementById('exploreHint');
+        function openEnvelopeSequence() {
+            if (isEnvelopeOpening) return;
+            isEnvelopeOpening = true;
 
-            if (enable) {
-                topBar.classList.add('opacity-0', 'pointer-events-none');
-                bottomDock.classList.add('opacity-0', 'pointer-events-none');
-                hint.classList.add('hidden');
-                exitBar.classList.remove('hidden');
-                setTimeout(() => exitBar.classList.remove('opacity-0'), 50);
-                showToast('🖼️ Vista Póster HD activada');
-            } else {
-                topBar.classList.remove('opacity-0', 'pointer-events-none');
-                bottomDock.classList.remove('opacity-0', 'pointer-events-none');
-                exitBar.classList.add('opacity-0');
-                setTimeout(() => exitBar.classList.add('hidden'), 300);
-                if (exploreMode) hint.classList.remove('hidden');
-            }
-        }
+            const envelopeBox = document.getElementById('envelopeBox');
+            const envelopeScene = document.getElementById('envelopeScene');
+            const letterScene = document.getElementById('letterScene');
+            const seal = document.getElementById('waxSeal');
 
-        // Exportar póster en resolución 2400x3400px (Ultra Nitidez sin ningún píxel)
-        function downloadHighResPoster() {
-            showToast('⏳ Generando póster en Ultra Alta Definición...');
+            // Etapa A: Explosión de chispas doradas desde el sello de lacre
+            const rect = seal.getBoundingClientRect();
+            spawnGoldenSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 70);
+            playRomanticChime();
+
+            // Etapa B: Rotación 3D de la solapa triangular superior
+            envelopeBox.classList.add('opened');
+
+            // Etapa C: El sobre se desvanece hacia abajo y la carta desplegada aparece
             setTimeout(() => {
-                const exportCanvas = document.createElement('canvas');
-                const expW = 2400;
-                const expH = 3400;
-                exportCanvas.width = expW;
-                exportCanvas.height = expH;
-                const expCtx = exportCanvas.getContext('2d');
+                envelopeScene.classList.add('hiding');
+            }, 680);
 
-                renderPosterScene(expCtx, expW, expH, 0, true);
-
-                const link = document.createElement('a');
-                link.download = 'Mapa-Estelar-Mi-Reina-02-Dic-1999.png';
-                link.href = exportCanvas.toDataURL('image/png');
-                link.click();
-
-                showToast('✨ ¡Póster HD descargado con éxito!');
-            }, 120);
+            setTimeout(() => {
+                envelopeScene.classList.add('hidden');
+                letterScene.classList.remove('hidden');
+                // Forzar reflow para transición suave
+                void letterScene.offsetWidth;
+                letterScene.classList.add('visible');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1150);
         }
 
-        // Gestión de Modales
+        function replayEnvelopeOpening() {
+            closeModal('modalPromise');
+            const envelopeBox = document.getElementById('envelopeBox');
+            const envelopeScene = document.getElementById('envelopeScene');
+            const letterScene = document.getElementById('letterScene');
+
+            letterScene.classList.remove('visible');
+            setTimeout(() => {
+                letterScene.classList.add('hidden');
+                envelopeBox.classList.remove('opened');
+                envelopeScene.classList.remove('hidden', 'hiding');
+                isEnvelopeOpening = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 450);
+        }
+
+        /**
+         * ============================================================================
+         * 4. GALERÍA POLAROID, FALLBACK ELEGANTE, MODALES Y LIGHTBOX
+         * ============================================================================
+         */
+        const POLAROID_MEMORIES = [
+            {
+                src: 'IMG-20260905-WA0055.jpg',
+                title: 'Donde late nuestro corazón',
+                note: 'Un abrazo suspendido en el aire que resume estos 5 años: tú eres mi lugar seguro y mi mayor alegría.'
+            },
+            {
+                src: 'IMG-20260905-WA0053.jpg',
+                title: 'Tu risa, mi lugar favorito',
+                note: 'Verte sonreír así hace que cualquier día valga la pena. Gracias por iluminar mi mundo con tu alegría.'
+            },
+            {
+                src: 'IMG-20260905-WA0041.jpg',
+                title: 'De la mano por siempre',
+                note: 'Caminando juntos paso a paso, disfrutando cada instante como si fuera el primer día.'
+            },
+            {
+                src: 'IMG-20260905-WA0044.jpg',
+                title: 'Aventuras inolvidables',
+                note: 'Contigo hasta lo más alto: cinco años de viajes, locuras y recuerdos que llevaré siempre en el alma.'
+            }
+        ];
+
+        let activeUploadIndex = 0;
+
+        function handleImageFallback(index) {
+            const img = document.getElementById(`photoImg${index}`);
+            const fallback = document.getElementById(`photoFallback${index}`);
+            if (img) img.classList.add('hidden');
+            if (fallback) fallback.classList.remove('hidden');
+        }
+
+        function triggerPhotoUpload(index) {
+            activeUploadIndex = index;
+            const input = document.getElementById('localPhotoInput');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleLocalPhotoSelected(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            const maxSlots = Math.min(files.length, 4);
+            for (let offset = 0; offset < maxSlots; offset++) {
+                const targetIdx = (activeUploadIndex + offset) % 4;
+                const file = files[offset];
+                const objectUrl = URL.createObjectURL(file);
+
+                POLAROID_MEMORIES[targetIdx].src = objectUrl;
+                const img = document.getElementById(`photoImg${targetIdx}`);
+                const fallback = document.getElementById(`photoFallback${targetIdx}`);
+                if (img) {
+                    img.src = objectUrl;
+                    img.classList.remove('hidden');
+                }
+                if (fallback) {
+                    fallback.classList.add('hidden');
+                }
+            }
+        }
+
+        function openPhotoModal(index) {
+            const memory = POLAROID_MEMORIES[index];
+            if (!memory) return;
+            const fallback = document.getElementById(`photoFallback${index}`);
+            if (fallback && !fallback.classList.contains('hidden')) {
+                triggerPhotoUpload(index);
+                return;
+            }
+            document.getElementById('lightboxImg').src = memory.src;
+            document.getElementById('lightboxTitle').textContent = memory.title;
+            document.getElementById('lightboxNote').textContent = memory.note;
+            openModal('modalPhoto');
+        }
+
         function openModal(id) {
-            const el = document.getElementById(id);
-            el.classList.remove('hidden');
-            el.classList.add('flex');
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function closeModal(id) {
-            const el = document.getElementById(id);
-            el.classList.add('hidden');
-            el.classList.remove('flex');
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
-        // Cerrar modales al tocar fuera de la tarjeta
-        ['modalWish', 'modalStarInfo', 'modalLetter', 'modalCounter'].forEach(id => {
-            const modal = document.getElementById(id);
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) closeModal(id);
+        function triggerPromiseCelebration() {
+            spawnCelebrationHeartsAndStars();
+            playRomanticChime();
+            openModal('modalPromise');
+        }
+
+        // Reproductor Oficial de YouTube ("Morat - A Dónde Vamos") con política Referrer y respaldo local
+        const YT_PRIMARY_ID = 'TYrcdhots80';
+        const YT_FALLBACK_ID = 'uF2HpvtoK6M';
+        const YT_SPECIAL_START = 164; // 02:44 -> "Hoy somos la prueba de que dos extraños..."
+        const IS_LOCAL_FILE = window.location.protocol === 'file:';
+
+        let ytPlayer = null;
+        let ytApiReady = false;
+        let ytHasFallbackTried = false;
+        let isMelodyPanelOpen = false;
+        let pendingAutoPlay = false;
+        let localAmbientTimer = null;
+        let localAmbientStep = 0;
+
+        // Cargar API oficial de YouTube IFrame solo en entornos HTTP/HTTPS para evitar Error 153 en file://
+        (function loadYouTubeIframeAPI() {
+            if (IS_LOCAL_FILE) return;
+            if (window.YT && window.YT.Player) {
+                ytApiReady = true;
+                return;
+            }
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            const firstScriptTag = document.getElementsByTagName('script')[0];
+            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        })();
+
+        window.onYouTubeIframeAPIReady = function () {
+            ytApiReady = true;
+            if (isMelodyPanelOpen && !ytPlayer && !IS_LOCAL_FILE) {
+                initYouTubePlayer(YT_PRIMARY_ID, YT_SPECIAL_START, pendingAutoPlay);
+            }
+        };
+
+        function showYouTubeFallback(customReason) {
+            const card = document.getElementById('ytFallbackCard');
+            const reasonEl = document.getElementById('ytFallbackReason');
+            if (reasonEl && customReason) {
+                reasonEl.textContent = customReason;
+            }
+            if (card) {
+                card.classList.remove('hidden');
+            }
+        }
+
+        function hideYouTubeFallback() {
+            const card = document.getElementById('ytFallbackCard');
+            if (card) {
+                card.classList.add('hidden');
+            }
+        }
+
+        function applyIframeReferrerPolicy() {
+            const iframe = document.querySelector('#ytPlayerMount iframe, iframe#ytPlayerMount');
+            if (iframe) {
+                iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            }
+        }
+
+        function initYouTubePlayer(videoId, startSeconds = YT_SPECIAL_START, autoPlay = true) {
+            const mount = document.getElementById('ytPlayerMount');
+            if (!mount) return;
+
+            // Si se abrió con doble clic desde archivo local (file://), evitar el Error 153 de YouTube
+            if (IS_LOCAL_FILE) {
+                showYouTubeFallback('Abriste el archivo directo desde tu carpeta (file://). Al subirlo a GitHub Pages sonará aquí mismo; mientras tanto puedes abrirlo directo en YouTube:');
+                return;
+            }
+
+            hideYouTubeFallback();
+
+            if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+                ytPlayer.destroy();
+                ytPlayer = null;
+            }
+
+            // Respaldo con iframe estándar y referrerpolicy explícito si la API aún está cargando
+            if (!window.YT || !window.YT.Player) {
+                mount.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${videoId}?start=${startSeconds}&autoplay=${autoPlay ? 1 : 0}&rel=0" title="Morat - A Dónde Vamos" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                updateMelodyUIState(autoPlay);
+                return;
+            }
+
+            const playerVars = {
+                start: startSeconds,
+                autoplay: autoPlay ? 1 : 0,
+                rel: 0,
+                modestbranding: 1,
+                playsinline: 1
+            };
+            if (window.location.origin && window.location.origin.startsWith('http')) {
+                playerVars.origin = window.location.origin;
+            }
+
+            ytPlayer = new YT.Player('ytPlayerMount', {
+                videoId: videoId,
+                playerVars: playerVars,
+                events: {
+                    onReady: function (event) {
+                        applyIframeReferrerPolicy();
+                        if (autoPlay) {
+                            event.target.seekTo(startSeconds, true);
+                            event.target.playVideo();
+                        }
+                    },
+                    onStateChange: function (event) {
+                        const isPlaying = event.data === YT.PlayerState.PLAYING;
+                        updateMelodyUIState(isPlaying);
+                    },
+                    onError: function (event) {
+                        // Respaldo automático si el video principal da Error 153 o restringe inserción
+                        if (!ytHasFallbackTried && event.data !== 153) {
+                            ytHasFallbackTried = true;
+                            initYouTubePlayer(YT_FALLBACK_ID, startSeconds, true);
+                        } else {
+                            updateMelodyUIState(false);
+                            showYouTubeFallback('Tu navegador o red restringió el reproductor incrustado de YouTube (Error ' + event.data + '). Ábrelo directamente aquí:');
+                        }
+                    }
+                }
             });
+
+            setTimeout(applyIframeReferrerPolicy, 150);
+        }
+
+        function updateMelodyUIState(isPlaying) {
+            const btn = document.getElementById('btnMelody');
+            const sub = document.getElementById('melodySubtext');
+            if (isPlaying) {
+                btn.classList.add('playing');
+                sub.textContent = '♪ Sonando: A Dónde Vamos — Morat';
+            } else {
+                btn.classList.remove('playing');
+                sub.textContent = '♪ A Dónde Vamos — Morat';
+            }
+        }
+
+        function seekYoutubeTo(seconds) {
+            const extLink = document.getElementById('ytExternalLink');
+            const extLabel = document.getElementById('ytExternalLabel');
+            if (extLink) {
+                extLink.href = `https://www.youtube.com/watch?v=${YT_PRIMARY_ID}&t=${seconds}s`;
+            }
+            if (extLabel) {
+                extLabel.textContent = seconds > 0 ? 'Escuchar en YouTube (02:44)' : 'Escuchar completa en YouTube';
+            }
+
+            if (IS_LOCAL_FILE) {
+                showYouTubeFallback();
+                return;
+            }
+
+            if (!ytPlayer) {
+                initYouTubePlayer(ytHasFallbackTried ? YT_FALLBACK_ID : YT_PRIMARY_ID, seconds, true);
+                return;
+            }
+            if (typeof ytPlayer.seekTo === 'function') {
+                ytPlayer.seekTo(seconds, true);
+                ytPlayer.playVideo();
+                updateMelodyUIState(true);
+            }
+        }
+
+        function toggleLocalAmbientLoop() {
+            const label = document.getElementById('localChimeLabel');
+            if (localAmbientTimer) {
+                clearInterval(localAmbientTimer);
+                localAmbientTimer = null;
+                if (label) label.textContent = 'Melodía aquí';
+                updateMelodyUIState(false);
+                return;
+            }
+
+            const notes = [698.46, 880.00, 1046.50, 1318.51, 1046.50, 987.77, 783.99, 659.25];
+            const playStep = () => {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notes[localAmbientStep % notes.length], ctx.currentTime);
+                    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.75);
+                    localAmbientStep++;
+                } catch (e) {}
+            };
+
+            playStep();
+            localAmbientTimer = setInterval(playStep, 480);
+            if (label) label.textContent = 'Pausar melodía';
+            updateMelodyUIState(true);
+        }
+
+        function toggleMelody() {
+            const panel = document.getElementById('youtubePlayerPanel');
+            isMelodyPanelOpen = !isMelodyPanelOpen;
+
+            if (isMelodyPanelOpen) {
+                panel.classList.remove('hidden');
+                pendingAutoPlay = true;
+
+                if (!ytPlayer) {
+                    initYouTubePlayer(YT_PRIMARY_ID, YT_SPECIAL_START, true);
+                } else if (typeof ytPlayer.playVideo === 'function') {
+                    ytPlayer.playVideo();
+                }
+            } else {
+                panel.classList.add('hidden');
+                pendingAutoPlay = false;
+                if (localAmbientTimer) {
+                    clearInterval(localAmbientTimer);
+                    localAmbientTimer = null;
+                    const label = document.getElementById('localChimeLabel');
+                    if (label) label.textContent = 'Melodía aquí';
+                }
+                if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                    ytPlayer.pauseVideo();
+                }
+                updateMelodyUIState(false);
+            }
+        }
+
+        // Permitir abrir con tecla Enter o Espacio en el sobre
+        document.getElementById('envelopeBox').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openEnvelopeSequence();
+            }
         });
 
-        // Notificación Toast
-        let toastTimeout;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            const toastText = document.getElementById('toastText');
-            toastText.textContent = msg;
-            toast.classList.remove('opacity-0');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('opacity-0');
-            }, 3200);
-        }
-
-        /**
-         * ============================================================================
-         * CONTADOR CÓSMICO EN VIVO DESDE EL 2 DE DICIEMBRE DE 1999
-         * ============================================================================
-         */
-        function updateCosmicCounter() {
-            // Fecha de nacimiento: 2 de diciembre de 1999 (Hora local Colombia UTC-5)
-            const birthDate = new Date('1999-12-02T00:00:00-05:00');
-            const now = new Date();
-
-            let years = now.getFullYear() - birthDate.getFullYear();
-            const hasBirthdayPassedThisYear =
-                now.getMonth() > birthDate.getMonth() ||
-                (now.getMonth() === birthDate.getMonth() && now.getDate() >= birthDate.getDate());
-
-            if (!hasBirthdayPassedThisYear) {
-                years--;
+        // Cerrar modales al tocar fuera de la tarjeta
+        ['modalNumbers', 'modalPromise', 'modalPhoto'].forEach(id => {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal(id);
+                });
             }
+        });
 
-            // Último cumpleaños cumplido para calcular días, horas, minutos y segundos exactos
-            const lastBirthday = new Date(birthDate);
-            lastBirthday.setFullYear(birthDate.getFullYear() + years);
-
-            const diffSinceLastBday = Math.max(0, now - lastBirthday);
-            const days = Math.floor(diffSinceLastBday / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diffSinceLastBday / (1000 * 60 * 60)) % 24);
-            const minutes = Math.floor((diffSinceLastBday / (1000 * 60)) % 60);
-            const seconds = Math.floor((diffSinceLastBday / 1000) % 60);
-
-            const totalDays = Math.floor(Math.max(0, now - birthDate) / (1000 * 60 * 60 * 24));
-
-            document.getElementById('cntYears').textContent = years;
-            document.getElementById('cntDays').textContent = days;
-            document.getElementById('cntHours').textContent = String(hours).padStart(2, '0');
-            document.getElementById('cntMinutes').textContent = String(minutes).padStart(2, '0');
-            document.getElementById('cntSeconds').textContent = String(seconds).padStart(2, '0');
-            document.getElementById('cntTotalDays').textContent = totalDays.toLocaleString('es-CO');
-        }
-
-        /**
-         * ============================================================================
-         * SINTETIZADOR CELESTIAL (CAJA DE MÚSICA ESTELAR CON WEB AUDIO API)
-         * ============================================================================
-         */
-        let audioCtx = null;
-        let isAudioPlaying = false;
-        let melodyInterval = null;
-        let noteStep = 0;
-
-        // Melodía suave estilo caja de música + acordes celestiales
-        const CELESTIAL_NOTES = [
-            523.25, 659.25, 783.99, 987.77, 1046.50, 987.77, 783.99, 659.25,
-            587.33, 739.99, 880.00, 1174.66, 1046.50, 880.00, 739.99, 659.25
-        ];
-
-        function initAudioContext() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContext();
+        // Contador en vivo de segundos latiendo juntos (base 5 años = 157,766,400 s)
+        let extraSeconds = 0;
+        setInterval(() => {
+            extraSeconds++;
+            const el = document.getElementById('liveSecondsCount');
+            if (el) {
+                el.textContent = (157766400 + extraSeconds).toLocaleString('es-CO');
             }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
+        }, 1000);
 
-        function playChimeNote(freq, duration = 2.4, volume = 0.045) {
-            if (!audioCtx) return;
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(volume, now + 0.06);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start(now);
-            osc.stop(now + duration + 0.05);
-        }
-
-        function playMagicalArpeggio() {
-            initAudioContext();
-            const arp = [523.25, 659.25, 783.99, 1046.50, 1318.51];
-            arp.forEach((f, idx) => {
-                setTimeout(() => playChimeNote(f, 1.8, 0.04), idx * 95);
-            });
-        }
-
-        function toggleAudio() {
-            const btn = document.getElementById('btnAudio');
-            const icon = document.getElementById('audioIcon');
-            const label = document.getElementById('audioLabel');
-
-            if (!isAudioPlaying) {
-                initAudioContext();
-                isAudioPlaying = true;
-                btn.classList.add('active');
-                icon.textContent = '🎵';
-                label.textContent = 'Sonando...';
-                showToast('🎵 Melodía estelar activada');
-
-                playChimeNote(CELESTIAL_NOTES[0]);
-                noteStep = 1;
-                melodyInterval = setInterval(() => {
-                    if (!isAudioPlaying) return;
-                    const freq = CELESTIAL_NOTES[noteStep % CELESTIAL_NOTES.length];
-                    playChimeNote(freq, 2.6, 0.042);
-                    noteStep++;
-                }, 900);
-            } else {
-                isAudioPlaying = false;
-                btn.classList.remove('active');
-                icon.textContent = '🔇';
-                label.textContent = 'Melodía Estelar';
-                clearInterval(melodyInterval);
-            }
-        }
-
-        /**
-         * ============================================================================
-         * INICIALIZACIÓN
-         * ============================================================================
-         */
-        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            initSkyStars();
+        });
 
         window.onload = function () {
-            initStarFields();
-            resizeCanvas();
-            updateCosmicCounter();
-            setInterval(updateCosmicCounter, 1000);
-
-            // Bienvenida con estrellas fugaces suaves al abrir
-            setTimeout(() => spawnShootingStar(), 700);
-            setTimeout(() => spawnShootingStar(), 1600);
-
-            requestAnimationFrame(animate);
+            resizeCanvases();
+            initSkyStars();
+            setTimeout(spawnShootingStar, 900);
+            requestAnimationFrame(mainLoop);
         };
     </script>
 </body>
